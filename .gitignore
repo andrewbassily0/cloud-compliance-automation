@@ -1,15 +1,35 @@
+# Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+*.egg-info/
 .venv/
 venv/
+.env
+.env.*
+.pytest_cache/
+
+# VS Code
+.vscode/
+
 # Terraform
-**/.terraform/
 *.tfstate
 *.tfstate.*
-crash.log
-# Evidence & artifacts
-evidence/
-# Editors
-.vscode/
-.idea/
+.crash
+.terraform/
+.terraform.lock.hcl
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+terraform.tfvars
+terraform.tfvars.json
+
+# OPA/Policies
+*.bundle
+*.wasm
+
+# Logs & misc
+*.log
 .DS_Store
