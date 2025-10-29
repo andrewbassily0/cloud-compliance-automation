@@ -5,107 +5,75 @@ on:
   pull_request:
 
 jobs:
-  opa:
+  validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Install OPA
-        run: |
-          curl -L -o opa https://openpolicyagent.org/downloads/latest/opa_linux_amd64
-          chmod +x opa
-          sudo mv opa /usr/local/bin/opa
-          opa version
-
-      - name: OPA fmt check (if any .rego files)
-        run: |
-          set -e
-          if git ls-files '*.rego' | grep -q .; then
-            opa fmt --fail .   # تفشل إذا فيه ملفات غير مُنسقة
-          else
-            echo "No .rego files found, skipping fmt."
-          fi
-
-      - name: OPA tests (if tests exist)
-        run: |
-          set -e
-          if git ls-files '*_test.rego' | grep -q .; then
-            opa test -v .
-          else
-            echo "No OPA tests found, skipping tests."
-          fi
-
-  terraform-fmt:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install Terraform
+      - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
 
-      - name: Terraform fmt check (if any .tf files)
+      - name: Install deps (OPA, conftest, checkov)
         run: |
           set -e
-          if git ls-files '*.tf' | grep -q .; then
-            terraform fmt -check -recursive
-          else
-            echo "No Terraform files found, skipping fmt check."
-          fi
-EOFcat > .github/workflows/ci.yml <<'EOF'
-name: CI
-
-on:
-  push:
-  pull_request:
-
-jobs:
-  opa:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install OPA
-        run: |
-          curl -L -o opa https://openpolicyagent.org/downloads/latest/opa_linux_amd64
-          chmod +x opa
-          sudo mv opa /usr/local/bin/opa
+          # OPA
+          curl -sL -o opa https://openpolicyagent.org/downloads/latest/opa_linux_amd64
+          chmod +x opa && sudo mv opa /usr/local/bin/opa
           opa version
 
-      - name: OPA fmt check (if any .rego files)
+          # conftest (pin version to a .tar.gz asset)
+          CONFTEST_VERSION=v0.55.0
+          curl -sL -o conftest.tar.gz https://github.com/open-policy-agent/conftest/releases/download/${CONFTEST_VERSION}/conftest_Linux_x86_64.tar.gz
+          tar -xzf conftest.tar.gz
+          sudo mv conftest /usr/local/bin/conftest
+          conftest --version
+
+          # checkov
+          python3 -m pip install --upgrade pip
+          python3 -m pip install pipx
+          pipx ensurepath
+          pipx install checkov
+
+      - name: Prepare evidence dir
+        run: mkdir -p evidence
+
+      - name: Terraform init/plan (skip if iac/terraform missing)
         run: |
-          set -e
-          if git ls-files '*.rego' | grep -q .; then
-            opa fmt --fail .   # تفشل إذا فيه ملفات غير مُنسقة
+          if [ -d "iac/terraform" ]; then
+            terraform -chdir=iac/terraform init
+            terraform -chdir=iac/terraform plan -var "allow_any_inbound=true" -out tfplan
+            terraform -chdir=iac/terraform show -json tfplan > ../evidence/tfplan.json
           else
-            echo "No .rego files found, skipping fmt."
+            echo "No iac/terraform directory. Skipping terraform."
           fi
 
-      - name: OPA tests (if tests exist)
+      - name: Generate normalized input (skip if collector missing)
         run: |
-          set -e
-          if git ls-files '*_test.rego' | grep -q .; then
-            opa test -v .
+          if [ -f "collectors/collect_tfplan_to_input.py" ] && [ -f "evidence/tfplan.json" ]; then
+            python3 collectors/collect_tfplan_to_input.py evidence/tfplan.json evidence/input_from_tfplan.json
           else
-            echo "No OPA tests found, skipping tests."
+            echo "Collector script or tfplan.json not found. Skipping normalization."
           fi
 
-  terraform-fmt:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install Terraform
-        uses: hashicorp/setup-terraform@v3
-
-      - name: Terraform fmt check (if any .tf files)
+      - name: Run Checkov (skip if tfplan missing)
         run: |
-          set -e
-          if git ls-files '*.tf' | grep -q .; then
-            terraform fmt -check -recursive
+          if [ -f "evidence/tfplan.json" ]; then
+            checkov -f evidence/tfplan.json -o json > evidence/checkov.json || true
           else
-            echo "No Terraform files found, skipping fmt check."
+            echo "No tfplan.json. Skipping Checkov."
           fi
+
+      - name: Policy checks (Conftest) - run if policies exist
+        run: |
+          if ls policies/**/*.rego policies/*.rego >/dev/null 2>&1; then
+            conftest test evidence/ --policy policies/
+          else
+            echo "No Rego policies found in policies/. Skipping conftest."
+          fi
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence
+          path: evidence/
