@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  opa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install OPA
+        run: |
+          curl -L -o opa https://openpolicyagent.org/downloads/latest/opa_linux_amd64
+          chmod +x opa
+          sudo mv opa /usr/local/bin/opa
+          opa version
+
+      - name: OPA fmt check (if any .rego files)
+        run: |
+          set -e
+          if git ls-files '*.rego' | grep -q .; then
+            opa fmt --fail .   # تفشل إذا فيه ملفات غير مُنسقة
+          else
+            echo "No .rego files found, skipping fmt."
+          fi
+
+      - name: OPA tests (if tests exist)
+        run: |
+          set -e
+          if git ls-files '*_test.rego' | grep -q .; then
+            opa test -v .
+          else
+            echo "No OPA tests found, skipping tests."
+          fi
+
+  terraform-fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform fmt check (if any .tf files)
+        run: |
+          set -e
+          if git ls-files '*.tf' | grep -q .; then
+            terraform fmt -check -recursive
+          else
+            echo "No Terraform files found, skipping fmt check."
+          fi
+EOFcat > .github/workflows/ci.yml <<'EOF'
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  opa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install OPA
+        run: |
+          curl -L -o opa https://openpolicyagent.org/downloads/latest/opa_linux_amd64
+          chmod +x opa
+          sudo mv opa /usr/local/bin/opa
+          opa version
+
+      - name: OPA fmt check (if any .rego files)
+        run: |
+          set -e
+          if git ls-files '*.rego' | grep -q .; then
+            opa fmt --fail .   # تفشل إذا فيه ملفات غير مُنسقة
+          else
+            echo "No .rego files found, skipping fmt."
+          fi
+
+      - name: OPA tests (if tests exist)
+        run: |
+          set -e
+          if git ls-files '*_test.rego' | grep -q .; then
+            opa test -v .
+          else
+            echo "No OPA tests found, skipping tests."
+          fi
+
+  terraform-fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform fmt check (if any .tf files)
+        run: |
+          set -e
+          if git ls-files '*.tf' | grep -q .; then
+            terraform fmt -check -recursive
+          else
+            echo "No Terraform files found, skipping fmt check."
+          fi
