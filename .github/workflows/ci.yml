@@ -7,71 +7,94 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go (for conftest via go install)
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22.x'
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
 
-      - name: Install deps (OPA, conftest, checkov)
+      - name: Install OPA + Conftest + Checkov (pinned)
         run: |
           set -e
+
           # OPA
           curl -sL -o opa https://openpolicyagent.org/downloads/latest/opa_linux_amd64
           chmod +x opa && sudo mv opa /usr/local/bin/opa
           opa version
 
-          # conftest (pin version to a .tar.gz asset)
-          CONFTEST_VERSION=v0.55.0
-          curl -sL -o conftest.tar.gz https://github.com/open-policy-agent/conftest/releases/download/${CONFTEST_VERSION}/conftest_Linux_x86_64.tar.gz
-          tar -xzf conftest.tar.gz
-          sudo mv conftest /usr/local/bin/conftest
+          # Conftest (via Go, pinned)
+          echo "$HOME/go/bin" >> "$GITHUB_PATH"
+          go install github.com/open-policy-agent/conftest@v0.55.0
           conftest --version
 
-          # checkov
-          python3 -m pip install --upgrade pip
-          python3 -m pip install pipx
+          # Checkov (IaC Static Analysis)
+          python3 -m pip install --upgrade pip pipx
           pipx ensurepath
-          pipx install checkov
+          pipx install checkov || true
 
-      - name: Prepare evidence dir
+      - name: Ensure evidence dir
         run: mkdir -p evidence
 
-      - name: Terraform init/plan (skip if iac/terraform missing)
+      # ---------- Terraform ----------
+      - name: Terraform fmt (if any .tf files)
+        run: |
+          if git ls-files '*.tf' | grep -q .; then
+            terraform fmt -check -recursive
+          else
+            echo "No Terraform files found, skipping fmt."
+          fi
+
+      - name: Terraform validate (skip if iac/terraform missing)
         run: |
           if [ -d "iac/terraform" ]; then
-            terraform -chdir=iac/terraform init
-            terraform -chdir=iac/terraform plan -var "allow_any_inbound=true" -out tfplan
-            terraform -chdir=iac/terraform show -json tfplan > ../evidence/tfplan.json
+            terraform -chdir=iac/terraform init -backend=false
+            terraform -chdir=iac/terraform validate
           else
-            echo "No iac/terraform directory. Skipping terraform."
+            echo "No iac/terraform directory. Skipping validate."
           fi
 
-      - name: Generate normalized input (skip if collector missing)
+      - name: Checkov scan (only if .tf exist)
         run: |
-          if [ -f "collectors/collect_tfplan_to_input.py" ] && [ -f "evidence/tfplan.json" ]; then
-            python3 collectors/collect_tfplan_to_input.py evidence/tfplan.json evidence/input_from_tfplan.json
+          if git ls-files '*.tf' | grep -q .; then
+            checkov -d . -o json > evidence/checkov.json || true
           else
-            echo "Collector script or tfplan.json not found. Skipping normalization."
+            echo "No Terraform files found, skipping Checkov."
           fi
 
-      - name: Run Checkov (skip if tfplan missing)
+      # ---------- OPA / Rego ----------
+      - name: OPA fmt check (if any .rego)
         run: |
-          if [ -f "evidence/tfplan.json" ]; then
-            checkov -f evidence/tfplan.json -o json > evidence/checkov.json || true
+          if git ls-files '*.rego' | grep -q .; then
+            opa fmt --fail .
           else
-            echo "No tfplan.json. Skipping Checkov."
+            echo "No .rego files found, skipping OPA fmt."
           fi
 
-      - name: Policy checks (Conftest) - run if policies exist
+      - name: OPA tests (if *_test.rego exist)
+        run: |
+          if git ls-files '*_test.rego' | grep -q .; then
+            opa test -v .
+          else
+            echo "No OPA tests found, skipping tests."
+          fi
+
+      - name: Conftest policy checks (run if policies exist)
         run: |
           if ls policies/**/*.rego policies/*.rego >/dev/null 2>&1; then
-            conftest test evidence/ --policy policies/
+            # افحص أي ملفات Evidence موجودة (JSON/YAML/HCL)
+            conftest test evidence/ --policy policies/ || (echo "Conftest found failures"; exit 1)
           else
-            echo "No Rego policies found in policies/. Skipping conftest."
+            echo "No Rego policies in policies/. Skipping conftest."
           fi
 
-      - name: Upload artifacts
+      - name: Upload artifacts (evidence)
         if: always()
         uses: actions/upload-artifact@v4
         with:
