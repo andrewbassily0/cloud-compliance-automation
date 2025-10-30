@@ -15,13 +15,13 @@ resource "null_resource" "network" {
   triggers = {
     ingress = jsonencode([
       {
-        port      = 22,
-        cidr      = local.allow_any_inbound ? "0.0.0.0/0" : "10.0.0.0/24",
+        port       = 22,
+        cidr       = local.allow_any_inbound ? "0.0.0.0/0" : "10.0.0.0/24",
         behind_waf = false
       },
       {
-        port      = 443,
-        cidr      = "0.0.0.0/0",
+        port       = 443,
+        cidr       = "0.0.0.0/0",
         behind_waf = true
       }
     ])
@@ -33,7 +33,7 @@ resource "null_resource" "storage" {
   triggers = {
     buckets = jsonencode([
       { name = "ehr-backups", encryption = { enabled = true } },
-      { name = "etl-temp",    encryption = { enabled = true } }
+      { name = "etl-temp", encryption = { enabled = true } }
     ])
   }
 }
@@ -43,13 +43,13 @@ resource "null_resource" "identity" {
   triggers = {
     users = jsonencode([
       {
-        name = "db-admin",
+        name              = "db-admin",
         attached_policies = [{ action = "read-only" }]
       }
     ])
     roles = jsonencode([
-      { name = "platform-admin", is_privileged = true,  mfa_enforced = true },
-      { name = "read-only",      is_privileged = false, mfa_enforced = false }
+      { name = "platform-admin", is_privileged = true, mfa_enforced = true },
+      { name = "read-only", is_privileged = false, mfa_enforced = false }
     ])
   }
 }
