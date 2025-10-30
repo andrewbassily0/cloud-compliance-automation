@@ -22,7 +22,7 @@ jobs:
 
       - name: Install OPA + Conftest + Checkov (pinned)
         run: |
-          set -e
+          set -euo pipefail
 
           # OPA
           curl -sL -o opa https://openpolicyagent.org/downloads/latest/opa_linux_amd64
@@ -34,7 +34,7 @@ jobs:
           go install github.com/open-policy-agent/conftest@v0.55.0
           conftest --version
 
-          # Checkov (IaC Static Analysis)
+          # Checkov (IaC static analysis)
           python3 -m pip install --upgrade pip pipx
           pipx ensurepath
           pipx install checkov || true
@@ -60,10 +60,40 @@ jobs:
             echo "No iac/terraform directory. Skipping validate."
           fi
 
+      - name: Terraform apply (null provider only)
+        run: |
+          if [ -d "iac/terraform" ]; then
+            terraform -chdir=iac/terraform init -backend=false
+            terraform -chdir=iac/terraform apply -auto-approve -lock=false -input=false -var 'allow_any_inbound=false'
+          else
+            echo "No iac/terraform directory. Skipping apply."
+          fi
+
+      - name: Export outputs to evidence/compliance_input.json
+        run: |
+          if [ -d "iac/terraform" ]; then
+            terraform -chdir=iac/terraform output -json > evidence/terraform_outputs.json
+            python3 - <<'PY'
+           import json
+
+           with open('evidence/terraform_outputs.json') as f:
+          o= json.load(f)
+
+          ci = o.get('compliance_input', {}).get('value', {})
+
+          with open('evidence/compliance_input.json', 'w') as w:
+          json.dump(ci, w, indent=2)
+
+          print("Wrote evidence/compliance_input.json")
+          PY
+          else
+            echo "No iac/terraform directory. Skipping export."
+          fi
+
       - name: Checkov scan (only if .tf exist)
         run: |
           if git ls-files '*.tf' | grep -q .; then
-            checkov -d . -o json > evidence/checkov.json || true
+            checkov -d iac/terraform -o json > evidence/checkov.json || true
           else
             echo "No Terraform files found, skipping Checkov."
           fi
@@ -72,7 +102,7 @@ jobs:
       - name: OPA fmt check (if any .rego)
         run: |
           if git ls-files '*.rego' | grep -q .; then
-            opa fmt --fail .
+            opa fmt --fail policies/rego tests || (echo "Run 'opa fmt -w policies/rego tests' locally"; exit 1)
           else
             echo "No .rego files found, skipping OPA fmt."
           fi
@@ -87,11 +117,14 @@ jobs:
 
       - name: Conftest policy checks (run if policies exist)
         run: |
-          if ls policies/**/*.rego policies/*.rego >/dev/null 2>&1; then
-            # افحص أي ملفات Evidence موجودة (JSON/YAML/HCL)
-            conftest test evidence/ --policy policies/ || (echo "Conftest found failures"; exit 1)
+          if ls policies/rego/**/*.rego policies/rego/*.rego >/dev/null 2>&1; then
+            if [ -f "evidence/compliance_input.json" ]; then
+              conftest test evidence/compliance_input.json --policy policies/rego/
+            else
+              echo "No evidence/compliance_input.json. Skipping conftest."
+            fi
           else
-            echo "No Rego policies in policies/. Skipping conftest."
+            echo "No Rego policies in policies/rego/. Skipping conftest."
           fi
 
       - name: Upload artifacts (evidence)
@@ -100,3 +133,12 @@ jobs:
         with:
           name: evidence
           path: evidence/
+
+      - name: Cleanup OPA/Conftest/Checkov
+        if: always()
+        run: |
+          sudo rm -f /usr/local/bin/opa || true
+          rm -f "$HOME/go/bin/conftest" || true
+          pipx uninstall -y checkov || true
+          rm -rf "$HOME/.local/pipx/venvs/checkov" || true
+          rm -rf "$HOME/.local/pipx/shared/checkov" || true
