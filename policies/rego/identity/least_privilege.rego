@@ -1,22 +1,14 @@
-package main
+package cloud.identity
 
-
-# Fail if any wildcard action exists on any user-attached policy
-deny[msg] {
-  some i
-  user := input.iam.users[i]
-  some p
-  action := user.attached_policies[p].action
-  action == "*"
-  msg := sprintf("Wildcard action detected for user %s", [user.name])
+deny contains res if {
+	some r
+	role := input.iam.roles[r]
+	role.name == "read-only"
+	role.is_privileged
+	res := {
+		"code": "ID-002",
+		"severity": "medium",
+		"control": "ZeroTrust-Identity-LeastPrivilege",
+		"msg": sprintf("Role %q should not be privileged.", [role.name]),
+	}
 }
-
-# Fail if privileged role lacks MFA
-deny[msg] {
-  some r
-  role := input.iam.roles[r]
-  role.is_privileged
-  not role.mfa_enforced
-  msg := sprintf("MFA not enforced on privileged role %s", [role.name])
-}
-
