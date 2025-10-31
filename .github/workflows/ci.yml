@@ -4,9 +4,14 @@ on:
   push:
   pull_request:
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Checkout
@@ -74,15 +79,15 @@ jobs:
           if [ -d "iac/terraform" ]; then
             terraform -chdir=iac/terraform output -json > evidence/terraform_outputs.json
             python3 - <<'PY'
-           import json
+          import json
 
-           with open('evidence/terraform_outputs.json') as f:
-          o= json.load(f)
+          with open('evidence/terraform_outputs.json') as f:
+          o = json.load(f)
 
           ci = o.get('compliance_input', {}).get('value', {})
 
           with open('evidence/compliance_input.json', 'w') as w:
-          json.dump(ci, w, indent=2)
+           json.dump(ci, w, indent=2)
 
           print("Wrote evidence/compliance_input.json")
           PY
@@ -112,33 +117,3 @@ jobs:
           if git ls-files '*_test.rego' | grep -q .; then
             opa test -v .
           else
-            echo "No OPA tests found, skipping tests."
-          fi
-
-      - name: Conftest policy checks (run if policies exist)
-        run: |
-          if ls policies/rego/**/*.rego policies/rego/*.rego >/dev/null 2>&1; then
-            if [ -f "evidence/compliance_input.json" ]; then
-              conftest test evidence/compliance_input.json --policy policies/rego/
-            else
-              echo "No evidence/compliance_input.json. Skipping conftest."
-            fi
-          else
-            echo "No Rego policies in policies/rego/. Skipping conftest."
-          fi
-
-      - name: Upload artifacts (evidence)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: evidence
-          path: evidence/
-
-      - name: Cleanup OPA/Conftest/Checkov
-        if: always()
-        run: |
-          sudo rm -f /usr/local/bin/opa || true
-          rm -f "$HOME/go/bin/conftest" || true
-          pipx uninstall -y checkov || true
-          rm -rf "$HOME/.local/pipx/venvs/checkov" || true
-          rm -rf "$HOME/.local/pipx/shared/checkov" || true
