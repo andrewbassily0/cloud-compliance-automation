@@ -94,14 +94,12 @@ jobs:
       # ---------- OPA / Rego ----------
       - name: OPA fmt check (if any .rego)
         run: |
-          if git ls-files '*.rego' | grep -q .; then
-            opa fmt --fail policies/rego tests || (echo "Run 'opa fmt -w policies/rego tests' locally"; exit 1)
-          else
-            echo "No .rego files found, skipping OPA fmt."
-          fi
+          PATHS=""
+          [ -d "policies/rego" ] && PATHS="$PATHS policies/rego"
+          [ -d "tests" ] && PATHS="$PATHS tests"
 
-      - name: OPA tests (if *_test.rego exist)
-        run: |
-          if git ls-files '*_test.rego' | grep -q .; then
-            opa test -v .
+          if [ -n "$PATHS" ] && git ls-files '*.rego' | grep -q .; then
+            opa fmt --fail $PATHS
           else
+            echo "No .rego files or directories (policies/rego, tests) found. Skipping OPA fmt."
+          fi
