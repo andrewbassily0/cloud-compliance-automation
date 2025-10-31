@@ -78,19 +78,7 @@ jobs:
         run: |
           if [ -d "iac/terraform" ]; then
             terraform -chdir=iac/terraform output -json > evidence/terraform_outputs.json
-            python3 - <<'PY'
-          import json
-
-          with open('evidence/terraform_outputs.json') as f:
-          o = json.load(f)
-
-          ci = o.get('compliance_input', {}).get('value', {})
-
-          with open('evidence/compliance_input.json', 'w') as w:
-           json.dump(ci, w, indent=2)
-
-          print("Wrote evidence/compliance_input.json")
-          PY
+            python3 -c "import json; o=json.load(open('evidence/terraform_outputs.json')); ci=o.get('compliance_input',{}).get('value',{}); json.dump(ci, open('evidence/compliance_input.json','w'), indent=2); print('Wrote evidence/compliance_input.json')"
           else
             echo "No iac/terraform directory. Skipping export."
           fi
