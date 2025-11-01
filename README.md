@@ -11,15 +11,18 @@
 # Compliance Automation (Zero Trust + Policy-as-Code)
 
 Focus: **Compliance Automation** for HIPAA / SeHE / CCC via **Policy-as-Code**.
-No governance scope included.
+
 
 ## Quickstart
-1. Install: Terraform, OPA (Conftest), Checkov, Python3.
-2. `terraform -chdir=iac/terraform init && terraform -chdir=iac/terraform plan -out tfplan` 
-3. `terraform -chdir=iac/terraform show -json tfplan > ../evidence/tfplan.json`
-4. `python3 collectors/collect_tfplan_to_input.py evidence/tfplan.json evidence/input_from_tfplan.json`
-5. `checkov -f evidence/tfplan.json -o json > evidence/checkov.json`
-6. `conftest test evidence/ --policy policies/rego/` 
+1. Install: Terraform, OPA, Checkov, Python3.
+2. `terraform -chdir=iac/terraform init` 
+3. `terraform -chdir=iac/terraform plan -out tfplan`
+4. `terraform -chdir=iac/terraform show -json tfplan > evidence/tfplan.json`
+5. `python3 collectors/collect_tfplan_to_input.py evidence/tfplan.json evidence/input_from_tfplan.json`
+6. `checkov -f evidence/tfplan.json -o json > evidence/checkov.json` 
+7. `python3 merge_evidence.py` 
+8. `streamlit run dashboard/app.py` 
+9. `Upload evidence/compliance_input.json into dashboard ✅`
 
 Artifacts in `evidence/` are used to evaluate compliance.
 
