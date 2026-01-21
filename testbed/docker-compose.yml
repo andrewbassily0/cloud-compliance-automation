@@ -1,0 +1,54 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: his
+      POSTGRES_PASSWORD: hispass
+      POSTGRES_DB: hisdb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [hisnet]
+
+  his-mock:
+    build: ./his_mock
+    environment:
+      DATABASE_URL: postgresql://his:hispass@postgres:5432/hisdb
+      EVIDENCE_DIR: /evidence/runtime
+      SESSION_TIMEOUT_MINUTES: "15"
+      RBAC_ENABLED: "true"
+      AUDIT_ENABLED: "true"
+    volumes:
+      - ../evidence:/evidence
+    depends_on: [postgres]
+    networks: [hisnet]
+
+  nginx:
+    image: nginx:alpine
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "8080:8080"
+    depends_on: [his-mock]
+    networks: [hisnet]
+
+  collector:
+    build: ./collector
+    environment:
+      EVIDENCE_DIR: /evidence/runtime
+      NGINX_URL: http://nginx:8080
+      RUNTIME_MAP_PATH: /repo/mappings/runtime_control_map.json
+    volumes:
+      - ../evidence:/evidence
+      - ..:/repo:ro
+
+    depends_on: [nginx]
+    networks: [hisnet]
+
+networks:
+  hisnet:
+
+volumes:
+  pgdata:
+  
