@@ -1,0 +1,11 @@
+# Terraform artifacts
+.terraform/
+.terraform.lock.hcl
+tfplan
+*.tfstate
+*.tfstate.backup
+
+# Evidence files (too large, generated)
+../evidence/tfplan_*.json
+../evidence/checkov_*.json
+../evidence/runtime_*/

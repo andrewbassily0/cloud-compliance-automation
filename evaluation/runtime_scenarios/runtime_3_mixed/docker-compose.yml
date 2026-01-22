@@ -1,0 +1,61 @@
+version: "3.9"
+
+# Runtime Scenario 3: MIXED (Partial Compliance)
+# - MFA disabled ❌
+# - RBAC enabled ✅
+# - Audit logging enabled ✅
+# - Session timeout: 60 minutes ⚠️ (acceptable but not ideal)
+# - Partial security headers ⚠️
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: his
+      POSTGRES_PASSWORD: hispass
+      POSTGRES_DB: hisdb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [hisnet]
+
+  his-mock:
+    build: ../../testbed/his_mock
+    environment:
+      DATABASE_URL: postgresql://his:hispass@postgres:5432/hisdb
+      EVIDENCE_DIR: /evidence/runtime_mixed
+      SESSION_TIMEOUT_MINUTES: "60"      # ⚠️ 1 hour (acceptable but not ideal)
+      RBAC_ENABLED: "true"               # ✅ RBAC enabled
+      AUDIT_ENABLED: "true"              # ✅ Audit enabled
+      MFA_REQUIRED: "false"              # ❌ MFA disabled
+    volumes:
+      - ../../evidence:/evidence
+    depends_on: [postgres]
+    networks: [hisnet]
+
+  nginx:
+    image: nginx:alpine
+    volumes:
+      - ./nginx_mixed.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "8083:8080"  # Different port
+    depends_on: [his-mock]
+    networks: [hisnet]
+
+  collector:
+    build: ../../testbed/collector
+    environment:
+      EVIDENCE_DIR: /evidence/runtime_mixed
+      NGINX_URL: http://nginx:8080
+      RUNTIME_MAP_PATH: /repo/mappings/runtime_control_map.json
+      SCENARIO_NAME: "runtime_3_mixed"
+    volumes:
+      - ../../evidence:/evidence
+      - ../..:/repo:ro
+    depends_on: [nginx]
+    networks: [hisnet]
+
+networks:
+  hisnet:
+
+volumes:
+  pgdata:
