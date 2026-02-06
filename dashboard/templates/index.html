@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Compliance Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🏥 Healthcare Compliance Automation</h1>
+            <p class="subtitle">System Evaluation & Performance Metrics</p>
+        </header>
+
+        <!-- Loading Indicator -->
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading data...</p>
+        </div>
+
+        <!-- Error Message -->
+        <div id="error" class="error-message" style="display: none;">
+            <p>❌ An error occurred while loading data</p>
+            <button onclick="loadData()">Retry</button>
+        </div>
+
+        <!-- Main Content -->
+        <div id="content" style="display: none;">
+            
+            <!-- Metrics Section -->
+            <section class="metrics-section">
+                <h2>(Accuracy Metrics)</h2>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">Precision</div>
+                        <div class="metric-value" id="precision">-</div>
+                        <div class="metric-status" id="precision-status">-</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Recall</div>
+                        <div class="metric-value" id="recall">-</div>
+                        <div class="metric-status" id="recall-status">-</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">F1 Score</div>
+                        <div class="metric-value" id="f1">-</div>
+                        <div class="metric-status" id="f1-status">-</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">False Positives</div>
+                        <div class="metric-value" id="fp">-</div>
+                        <div class="metric-status" id="fp-status">-</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Scenarios Section -->
+            <section class="scenarios-section">
+                <h2>(Scenario Results)</h2>
+                
+                <!-- Scenario 1 -->
+                <div class="scenario-card scenario-secure">
+                    <div class="scenario-header">
+                        <h3>Scenario 1: Secure Configuration</h3>
+                        <span class="scenario-badge badge-success">✅ Secure</span>
+                    </div>
+                    <div class="scenario-stats">
+                        <div class="stat">
+                            <span class="stat-label">Tests:</span>
+                            <span class="stat-value" id="s1-tests">-</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Passed:</span>
+                            <span class="stat-value stat-success" id="s1-passed">-</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Failed:</span>
+                            <span class="stat-value stat-danger" id="s1-failed">-</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Score:</span>
+                            <span class="stat-value" id="s1-score">-</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill progress-success" id="s1-progress" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Scenario 2 -->
+                <div class="scenario-card scenario-insecure">
+                    <div class="scenario-header">
+                        <h3>Scenario 2: Insecure Configuration</h3>
+                        <span class="scenario-badge badge-danger">❌ Insecure</span>
+                    </div>
+                    <div class="scenario-stats">
+                        <div class="stat">
+                            <span class="stat-label">Tests:</span>
+                            <span class="stat-value" id="s2-tests">-</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Passed:</span>
+                            <span class="stat-value stat-success" id="s2-passed">-</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Failed:</span>
+                            <span class="stat-value stat-danger" id="s2-failed">-</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Score:</span>
+                            <span class="stat-value" id="s2-score">-</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill progress-danger" id="s2-progress" style="width: 0%"></div>
+                    </div>
+                    <div class="violations-detail" id="s2-violations"></div>
+                </div>
+
+                <!-- Scenario 3 -->
+                <div class="scenario-card scenario-mixed">
+                    <div class="scenario-header">
+                        <h3>Scenario 3: Mixed Configuration</h3>
+                        <span class="scenario-badge badge-warning">⚠️ Mixed</span>
+                    </div>
+                    <div class="scenario-stats">
+                        <div class="stat">
+                            <span class="stat-label">Tests:</span>
+                            <span class="stat-value" id="s3-tests">-</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Passed:</span>
+                            <span class="stat-value stat-success" id="s3-passed">-</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Failed:</span>
+                            <span class="stat-value stat-danger" id="s3-failed">-</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Score:</span>
+                            <span class="stat-value" id="s3-score">-</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill progress-warning" id="s3-progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Distribution Chart -->
+            <section class="chart-section">
+                <h2>(Violation Distribution - Scenario 2)</h2>
+                <div id="distribution-chart"></div>
+            </section>
+
+            <!-- Summary Table -->
+            <section class="summary-section">
+                <h2>(Comparison Summary)</h2>
+                <table class="summary-table">
+                    <thead>
+                        <tr>
+                            <th>Scenario</th>
+                            <th>Tests</th>
+                            <th>Passed</th>
+                            <th>Failed</th>
+                            <th>Security Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody id="summary-tbody">
+                        <!-- Will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </section>
+
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Last updated: <span id="timestamp">-</span></p>
+            <button onclick="loadData()" class="refresh-btn">🔄 Refresh Data</button>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

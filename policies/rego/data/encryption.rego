@@ -1,6 +1,6 @@
 package cloud.data
 
-deny contains res if {
+deny[res] {
 	some b
 	bucket := input.storage.buckets[b]
 	not bucket.encryption.enabled
@@ -11,3 +11,4 @@ deny contains res if {
 		"msg": sprintf("Bucket %q without encryption.", [bucket.name]),
 	}
 }
+

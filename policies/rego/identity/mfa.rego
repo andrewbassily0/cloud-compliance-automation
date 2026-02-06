@@ -1,6 +1,6 @@
 package cloud.identity
 
-deny contains res if {
+deny[res] {
 	some r
 	role := input.iam.roles[r]
 	role.is_privileged

@@ -1,6 +1,6 @@
 package cloud.network
 
-deny contains res if {
+deny[res] {
 	some i
 	ingress := input.network.ingress
 	ingress[i].port == 22
