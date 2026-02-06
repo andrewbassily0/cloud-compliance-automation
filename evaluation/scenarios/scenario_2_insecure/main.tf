@@ -22,23 +22,23 @@ resource "null_resource" "network" {
     ingress = jsonencode([
       {
         port       = 22,
-        cidr       = "0.0.0.0/0",  # ❌ SSH open to internet
+        cidr       = "0.0.0.0/0", # ❌ SSH open to internet
         behind_waf = false
       },
       {
-        port       = 3389,  # RDP
-        cidr       = "0.0.0.0/0",  # ❌ RDP open to internet
+        port       = 3389,        # RDP
+        cidr       = "0.0.0.0/0", # ❌ RDP open to internet
         behind_waf = false
       },
       {
-        port       = 3306,  # MySQL
-        cidr       = "0.0.0.0/0",  # ❌ Database open to internet
+        port       = 3306,        # MySQL
+        cidr       = "0.0.0.0/0", # ❌ Database open to internet
         behind_waf = false
       },
       {
         port       = 443,
         cidr       = "0.0.0.0/0",
-        behind_waf = false  # ❌ HTTPS without WAF
+        behind_waf = false # ❌ HTTPS without WAF
       }
     ])
   }
@@ -51,33 +51,33 @@ resource "null_resource" "storage" {
     buckets = jsonencode([
       {
         name       = "ehr-backups",
-        encryption = { enabled = false },  # ❌ No encryption
-        public     = true,  # ❌ Public bucket
+        encryption = { enabled = false }, # ❌ No encryption
+        public     = true,                # ❌ Public bucket
         versioning = false
       },
       {
         name       = "patient-data",
-        encryption = { enabled = false },  # ❌ No encryption
-        public     = true,  # ❌ Public bucket
+        encryption = { enabled = false }, # ❌ No encryption
+        public     = true,                # ❌ Public bucket
         versioning = false
       },
       {
         name       = "temp-files",
-        encryption = { enabled = false },  # ❌ No encryption
-        public     = true,  # ❌ Public bucket
+        encryption = { enabled = false }, # ❌ No encryption
+        public     = true,                # ❌ Public bucket
         versioning = false
       }
     ])
     volumes = jsonencode([
       {
-        name       = "db-volume-1",
-        encrypted  = false,  # ❌ Unencrypted volume
-        size_gb    = 100
+        name      = "db-volume-1",
+        encrypted = false, # ❌ Unencrypted volume
+        size_gb   = 100
       },
       {
-        name       = "app-volume-1",
-        encrypted  = false,  # ❌ Unencrypted volume
-        size_gb    = 50
+        name      = "app-volume-1",
+        encrypted = false, # ❌ Unencrypted volume
+        size_gb   = 50
       }
     ])
   }
@@ -89,34 +89,34 @@ resource "null_resource" "identity" {
     scenario = local.scenario_name
     users = jsonencode([
       {
-        name              = "admin-user",
+        name = "admin-user",
         attached_policies = [
-          { action = "*" }  # ❌ Wildcard action
+          { action = "*" } # ❌ Wildcard action
         ]
       },
       {
-        name              = "developer",
+        name = "developer",
         attached_policies = [
-          { action = "s3:*" },  # ❌ Full S3 access
-          { action = "ec2:*" }  # ❌ Full EC2 access
+          { action = "s3:*" }, # ❌ Full S3 access
+          { action = "ec2:*" } # ❌ Full EC2 access
         ]
       }
     ])
     roles = jsonencode([
       {
-        name           = "platform-admin",
-        is_privileged  = true,
-        mfa_enforced   = false,  # ❌ No MFA on privileged role
-        policies       = [
-          { action = "*", resource = "*" }  # ❌ Full wildcard
+        name          = "platform-admin",
+        is_privileged = true,
+        mfa_enforced  = false, # ❌ No MFA on privileged role
+        policies = [
+          { action = "*", resource = "*" } # ❌ Full wildcard
         ]
       },
       {
-        name           = "app-role",
-        is_privileged  = false,
-        mfa_enforced   = false,
-        policies       = [
-          { action = "dynamodb:*", resource = "*" }  # ❌ Wildcard
+        name          = "app-role",
+        is_privileged = false,
+        mfa_enforced  = false,
+        policies = [
+          { action = "dynamodb:*", resource = "*" } # ❌ Wildcard
         ]
       }
     ])
@@ -130,14 +130,14 @@ resource "null_resource" "workload" {
     images = jsonencode([
       {
         name          = "his-app:v0.9.0",
-        cis_level     = 0,  # ❌ No CIS compliance
-        critical_cves = 5,  # ❌ Critical vulnerabilities
+        cis_level     = 0, # ❌ No CIS compliance
+        critical_cves = 5, # ❌ Critical vulnerabilities
         high_cves     = 12
       },
       {
         name          = "his-db:v4.1",
-        cis_level     = 0,  # ❌ No CIS compliance
-        critical_cves = 3,  # ❌ Critical vulnerabilities
+        cis_level     = 0, # ❌ No CIS compliance
+        critical_cves = 3, # ❌ Critical vulnerabilities
         high_cves     = 8
       }
     ])

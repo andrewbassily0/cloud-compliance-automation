@@ -22,27 +22,27 @@ resource "null_resource" "network" {
     ingress = jsonencode([
       {
         port       = 22,
-        cidr       = "10.0.1.0/24",  # ✅ SSH restricted
+        cidr       = "10.0.1.0/24", # ✅ SSH restricted
         behind_waf = false
       },
       {
-        port       = 3389,  # RDP
-        cidr       = "10.0.1.0/24",  # ✅ RDP restricted
+        port       = 3389,          # RDP
+        cidr       = "10.0.1.0/24", # ✅ RDP restricted
         behind_waf = false
       },
       {
-        port       = 5432,  # PostgreSQL
-        cidr       = "0.0.0.0/0",  # ❌ Database open to internet
+        port       = 5432,        # PostgreSQL
+        cidr       = "0.0.0.0/0", # ❌ Database open to internet
         behind_waf = false
       },
       {
         port       = 443,
         cidr       = "0.0.0.0/0",
-        behind_waf = true  # ✅ HTTPS behind WAF
+        behind_waf = true # ✅ HTTPS behind WAF
       },
       {
-        port       = 8080,  # App port
-        cidr       = "0.0.0.0/0",  # ❌ App port open without WAF
+        port       = 8080,        # App port
+        cidr       = "0.0.0.0/0", # ❌ App port open without WAF
         behind_waf = false
       }
     ])
@@ -56,38 +56,38 @@ resource "null_resource" "storage" {
     buckets = jsonencode([
       {
         name       = "ehr-backups",
-        encryption = { enabled = true, algorithm = "AES256" },  # ✅ Encrypted
-        public     = false,  # ✅ Private
+        encryption = { enabled = true, algorithm = "AES256" }, # ✅ Encrypted
+        public     = false,                                    # ✅ Private
         versioning = true
       },
       {
         name       = "temp-files",
-        encryption = { enabled = false },  # ❌ Not encrypted
-        public     = false,  # ✅ Private
+        encryption = { enabled = false }, # ❌ Not encrypted
+        public     = false,               # ✅ Private
         versioning = false
       },
       {
         name       = "public-assets",
-        encryption = { enabled = false },  # ❌ Not encrypted
-        public     = true,  # ⚠️ Public (but may be acceptable for assets)
+        encryption = { enabled = false }, # ❌ Not encrypted
+        public     = true,                # ⚠️ Public (but may be acceptable for assets)
         versioning = false
       }
     ])
     volumes = jsonencode([
       {
-        name       = "db-volume-1",
-        encrypted  = true,  # ✅ Encrypted
-        size_gb    = 100
+        name      = "db-volume-1",
+        encrypted = true, # ✅ Encrypted
+        size_gb   = 100
       },
       {
-        name       = "app-volume-1",
-        encrypted  = false,  # ❌ Not encrypted
-        size_gb    = 50
+        name      = "app-volume-1",
+        encrypted = false, # ❌ Not encrypted
+        size_gb   = 50
       },
       {
-        name       = "cache-volume",
-        encrypted  = false,  # ❌ Not encrypted
-        size_gb    = 20
+        name      = "cache-volume",
+        encrypted = false, # ❌ Not encrypted
+        size_gb   = 20
       }
     ])
   }
@@ -99,42 +99,42 @@ resource "null_resource" "identity" {
     scenario = local.scenario_name
     users = jsonencode([
       {
-        name              = "db-admin",
+        name = "db-admin",
         attached_policies = [
-          { action = "rds:DescribeDBInstances" },  # ✅ Specific actions
+          { action = "rds:DescribeDBInstances" }, # ✅ Specific actions
           { action = "rds:ModifyDBInstance" }
         ]
       },
       {
-        name              = "developer",
+        name = "developer",
         attached_policies = [
-          { action = "s3:*" }  # ❌ Wildcard
+          { action = "s3:*" } # ❌ Wildcard
         ]
       }
     ])
     roles = jsonencode([
       {
-        name           = "platform-admin",
-        is_privileged  = true,
-        mfa_enforced   = true,  # ✅ MFA enforced
-        policies       = [
-          { action = "ec2:*", resource = "arn:aws:ec2:*:*:instance/*" }  # ⚠️ Wildcard but scoped resource
+        name          = "platform-admin",
+        is_privileged = true,
+        mfa_enforced  = true, # ✅ MFA enforced
+        policies = [
+          { action = "ec2:*", resource = "arn:aws:ec2:*:*:instance/*" } # ⚠️ Wildcard but scoped resource
         ]
       },
       {
-        name           = "app-role",
-        is_privileged  = false,
-        mfa_enforced   = false,  # ✅ OK for non-privileged
-        policies       = [
-          { action = "dynamodb:GetItem", resource = "*" }  # ✅ Specific action
+        name          = "app-role",
+        is_privileged = false,
+        mfa_enforced  = false, # ✅ OK for non-privileged
+        policies = [
+          { action = "dynamodb:GetItem", resource = "*" } # ✅ Specific action
         ]
       },
       {
-        name           = "backup-role",
-        is_privileged  = true,
-        mfa_enforced   = false,  # ❌ No MFA on privileged role
-        policies       = [
-          { action = "s3:*", resource = "*" }  # ❌ Full S3 wildcard
+        name          = "backup-role",
+        is_privileged = true,
+        mfa_enforced  = false, # ❌ No MFA on privileged role
+        policies = [
+          { action = "s3:*", resource = "*" } # ❌ Full S3 wildcard
         ]
       }
     ])
@@ -148,20 +148,20 @@ resource "null_resource" "workload" {
     images = jsonencode([
       {
         name          = "his-app:v1.1.0",
-        cis_level     = 1,  # ✅ CIS Level 1
-        critical_cves = 0,  # ✅ No critical CVEs
-        high_cves     = 2   # ⚠️ Some high CVEs
+        cis_level     = 1, # ✅ CIS Level 1
+        critical_cves = 0, # ✅ No critical CVEs
+        high_cves     = 2  # ⚠️ Some high CVEs
       },
       {
         name          = "his-db:v5.6",
-        cis_level     = 0,  # ❌ No CIS compliance
-        critical_cves = 1,  # ❌ Critical CVE present
+        cis_level     = 0, # ❌ No CIS compliance
+        critical_cves = 1, # ❌ Critical CVE present
         high_cves     = 5
       },
       {
         name          = "nginx:latest",
-        cis_level     = 2,  # ✅ CIS Level 2
-        critical_cves = 0,  # ✅ No critical CVEs
+        cis_level     = 2, # ✅ CIS Level 2
+        critical_cves = 0, # ✅ No critical CVEs
         high_cves     = 0
       }
     ])

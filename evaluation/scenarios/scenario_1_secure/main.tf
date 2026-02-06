@@ -21,23 +21,23 @@ resource "null_resource" "network" {
     ingress = jsonencode([
       {
         port       = 22,
-        cidr       = "10.0.1.0/24",  # Admin subnet only
+        cidr       = "10.0.1.0/24", # Admin subnet only
         behind_waf = false
       },
       {
-        port       = 3389,  # RDP
-        cidr       = "10.0.1.0/24",  # Admin subnet only
+        port       = 3389,          # RDP
+        cidr       = "10.0.1.0/24", # Admin subnet only
         behind_waf = false
       },
       {
         port       = 443,
         cidr       = "0.0.0.0/0",
-        behind_waf = true  # Public HTTPS behind WAF
+        behind_waf = true # Public HTTPS behind WAF
       },
       {
         port       = 80,
         cidr       = "0.0.0.0/0",
-        behind_waf = true  # Public HTTP behind WAF
+        behind_waf = true # Public HTTP behind WAF
       }
     ])
   }
@@ -69,14 +69,14 @@ resource "null_resource" "storage" {
     ])
     volumes = jsonencode([
       {
-        name       = "db-volume-1",
-        encrypted  = true,
-        size_gb    = 100
+        name      = "db-volume-1",
+        encrypted = true,
+        size_gb   = 100
       },
       {
-        name       = "app-volume-1",
-        encrypted  = true,
-        size_gb    = 50
+        name      = "app-volume-1",
+        encrypted = true,
+        size_gb   = 50
       }
     ])
   }
@@ -88,14 +88,14 @@ resource "null_resource" "identity" {
     scenario = local.scenario_name
     users = jsonencode([
       {
-        name              = "db-admin",
+        name = "db-admin",
         attached_policies = [
           { action = "rds:DescribeDBInstances" },
           { action = "rds:ModifyDBInstance" }
         ]
       },
       {
-        name              = "app-developer",
+        name = "app-developer",
         attached_policies = [
           { action = "s3:GetObject" },
           { action = "s3:PutObject" }
@@ -104,26 +104,26 @@ resource "null_resource" "identity" {
     ])
     roles = jsonencode([
       {
-        name           = "platform-admin",
-        is_privileged  = true,
-        mfa_enforced   = true,
-        policies       = [
+        name          = "platform-admin",
+        is_privileged = true,
+        mfa_enforced  = true,
+        policies = [
           { action = "ec2:*", resource = "arn:aws:ec2:*:*:instance/*" }
         ]
       },
       {
-        name           = "read-only",
-        is_privileged  = false,
-        mfa_enforced   = false,
-        policies       = [
+        name          = "read-only",
+        is_privileged = false,
+        mfa_enforced  = false,
+        policies = [
           { action = "s3:GetObject", resource = "arn:aws:s3:::ehr-backups/*" }
         ]
       },
       {
-        name           = "security-auditor",
-        is_privileged  = true,
-        mfa_enforced   = true,
-        policies       = [
+        name          = "security-auditor",
+        is_privileged = true,
+        mfa_enforced  = true,
+        policies = [
           { action = "cloudtrail:LookupEvents", resource = "*" },
           { action = "logs:DescribeLogGroups", resource = "*" }
         ]
@@ -147,7 +147,7 @@ resource "null_resource" "workload" {
         name          = "his-db:v5.7",
         cis_level     = 1,
         critical_cves = 0,
-        high_cves     = 1  # Acceptable for non-critical
+        high_cves     = 1 # Acceptable for non-critical
       }
     ])
   }
