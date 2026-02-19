@@ -1,54 +1,101 @@
-version: "3.9"
+version: '3.8'
 
 services:
+  # PostgreSQL Database
   postgres:
-    image: postgres:16
+    image: postgres:13-alpine
+    container_name: testbed_postgres_1
     environment:
-      POSTGRES_USER: his
-      POSTGRES_PASSWORD: hispass
-      POSTGRES_DB: hisdb
+      POSTGRES_DB: his_db
+      POSTGRES_USER: his_user
+      POSTGRES_PASSWORD: his_password
     volumes:
-      - pgdata:/var/lib/postgresql/data
-    networks: [hisnet]
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - hisnet
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U his_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
+  # HIS Mock Application
   his-mock:
-    build: ./his_mock
-    environment:
-      DATABASE_URL: postgresql://his:hispass@postgres:5432/hisdb
-      EVIDENCE_DIR: /evidence/runtime
-      SESSION_TIMEOUT_MINUTES: "15"
-      RBAC_ENABLED: "true"
-      AUDIT_ENABLED: "true"
-    volumes:
-      - ../evidence:/evidence
-    depends_on: [postgres]
-    networks: [hisnet]
+    build:
+      context: ./his_mock
+      dockerfile: Dockerfile
+    container_name: testbed_his-mock_1
 
+    env_file:
+      - .env
+
+    environment:
+      DATABASE_URL: "postgresql://his_user:his_password@postgres:5432/his_db"
+      SECRET_KEY: "dev-secret-key-change-in-production"
+      ENVIRONMENT: "development"
+
+    #volumes:
+      #- ./his_mock/app:/app/app
+
+    networks:
+      - hisnet
+
+    ports:
+      - "8000:8000"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Nginx Reverse Proxy with HTTPS
   nginx:
-    image: nginx:alpine
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: testbed_nginx_1
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    networks:
+      - hisnet
     ports:
-      - "8080:8080"
-    depends_on: [his-mock]
-    networks: [hisnet]
+      - "80:80"       # HTTP (redirects to HTTPS)
+      - "443:443"     # HTTPS
+      - "8080:8080"   # HTTP for testing
+    depends_on:
+      - his-mock
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:80/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
+  # Collector (Runtime Evidence Collection)
   collector:
-    build: ./collector
-    environment:
-      EVIDENCE_DIR: /evidence/runtime
-      NGINX_URL: http://nginx:8080
-      RUNTIME_MAP_PATH: /repo/mappings/runtime_control_map.json
+    build:
+      context: ./collector
+      dockerfile: Dockerfile
+    container_name: testbed_collector_1
     volumes:
-      - ../evidence:/evidence
-      - ..:/repo:ro
-
-    depends_on: [nginx]
-    networks: [hisnet]
+      - ./collector:/app
+      - ./evidence:/evidence
+    networks:
+      - hisnet
+    depends_on:
+      - nginx
+    command: python collect_runtime_evidence.py
 
 networks:
   hisnet:
+    driver: bridge
 
 volumes:
-  pgdata:
-  
+  postgres_data:

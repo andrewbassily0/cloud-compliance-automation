@@ -1,0 +1,538 @@
+---
+# SeHE Technical Safeguards Controls Breakdown
+# Total: 58 requirements extracted from SeHE policies
+# Format: SEHE-[CATEGORY]-[NUMBER]
+
+# ===== AUTHENTICATION & AUTHORIZATION (7 controls) =====
+- control_id: SEHE-AUTH-001
+  requirement_id: REQ-001
+  category: Authentication
+  title: "تطبيق التحكم في الوصول (Access Control)"
+  description: "يجب تطبيق آليات التحكم في الوصول القائمة على الأدوار (RBAC)"
+  mandatory: true
+  implementation_status: implemented
+  test_id: RUNTIME-RBAC-READ-01
+
+- control_id: SEHE-AUTH-002
+  requirement_id: REQ-006
+  category: Authentication
+  title: "تطبيق المصادقة"
+  description: "يجب تطبيق آليات مصادقة المستخدمين"
+  mandatory: true
+  implementation_status: implemented
+  test_id: RUNTIME-AUTH-LOGIN-01
+
+- control_id: SEHE-AUTH-003
+  requirement_id: REQ-032
+  category: Authentication
+  title: "مصادقة متعددة العوامل للوصول عن بعد"
+  description: "يجب تطبيق MFA لجميع عمليات الوصول عن بعد"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-AUTH-004
+  requirement_id: REQ-034
+  category: Authentication
+  title: "تعريف فريد للأفراد والأنظمة"
+  description: "يجب أن يكون لكل مستخدم ونظام معرف فريد (UUID)"
+  mandatory: true
+  implementation_status: implemented
+  test_id: null
+
+- control_id: SEHE-AUTH-005
+  requirement_id: REQ-035
+  category: Authentication
+  title: "فحص الإلغاء وانتهاء الصلاحية عند تسجيل الدخول"
+  description: "يجب التحقق من حالة الشهادة والمستخدم عند كل تسجيل دخول"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-AUTH-006
+  requirement_id: REQ-036
+  category: Authentication
+  title: "التحقق من بيانات الاعتماد (الشهادات الرقمية)"
+  description: "يجب التحقق من صحة الشهادات الرقمية مع NCDC"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-AUTH-007
+  requirement_id: REQ-042
+  category: Authentication
+  title: "ربط جميع مستخدمي SeHE بدور"
+  description: "يجب أن يكون لكل مستخدم دور واحد على الأقل"
+  mandatory: true
+  implementation_status: implemented
+  test_id: RUNTIME-RBAC-WRITE-01
+
+# ===== SESSION MANAGEMENT (4 controls) =====
+- control_id: SEHE-SESSION-001
+  requirement_id: REQ-002
+  category: Session
+  title: "تطبيق تسجيل الخروج التلقائي"
+  description: "يجب دعم آلية تسجيل الخروج التلقائي"
+  mandatory: true
+  implementation_status: partial
+  test_id: RUNTIME-SESSION-01
+
+- control_id: SEHE-SESSION-002
+  requirement_id: REQ-028
+  category: Session
+  title: "دعم الوصول الطارئ (break-glass)"
+  description: "يجب دعم آلية break-glass مع تسجيل تدقيق شامل"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-SESSION-003
+  requirement_id: REQ-029
+  category: Session
+  title: "تسجيل خروج موحد"
+  description: "يجب دعم تسجيل الخروج التلقائي من قبل جميع HIE nodes"
+  mandatory: true
+  implementation_status: partial
+  test_id: null
+
+- control_id: SEHE-SESSION-004
+  requirement_id: REQ-030
+  category: Session
+  title: "تسجيل خروج بعد 30 دقيقة"
+  description: "ينبغي تسجيل خروج الجلسات تلقائيًا بعد 30 دقيقة من عدم النشاط"
+  mandatory: false
+  implementation_status: partial
+  test_id: RUNTIME-SESSION-01
+
+# ===== AUDIT LOGGING (8 controls) =====
+- control_id: SEHE-AUDIT-001
+  requirement_id: REQ-003
+  category: Audit
+  title: "تطبيق سجل التدقيق"
+  description: "يجب تطبيق آليات سجل التدقيق"
+  mandatory: true
+  implementation_status: implemented
+  test_id: RUNTIME-LOG-EXIST-01
+
+- control_id: SEHE-AUDIT-002
+  requirement_id: REQ-045
+  category: Audit
+  title: "تسجيل جميع الأنشطة المتعلقة بـ PHI"
+  description: "يجب تسجيل جميع عمليات الوصول والتعديل على PHI"
+  mandatory: true
+  implementation_status: implemented
+  test_id: RUNTIME-LOG-COVERAGE-01
+
+- control_id: SEHE-AUDIT-003
+  requirement_id: REQ-048
+  category: Audit
+  title: "محتوى سجل التدقيق المطلوب"
+  description: "يجب أن يتضمن سجل التدقيق جميع الحقول المطلوبة (timestamp, actorId, action, resourceId, outcome, etc.)"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-AUDIT-004
+  requirement_id: REQ-049
+  category: Audit
+  title: "الاحتفاظ بسجلات التدقيق"
+  description: "يجب الاحتفاظ بسجلات التدقيق لنفس مدة PHI (غير محددة)"
+  mandatory: true
+  implementation_status: implemented
+  test_id: null
+
+- control_id: SEHE-AUDIT-005
+  requirement_id: REQ-050
+  category: Audit
+  title: "مراجعة ربع سنوية"
+  description: "يجب مراجعة سجلات التدقيق بشكل منتظم، على الأقل ربع سنوي"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-AUDIT-006
+  requirement_id: REQ-051
+  category: Audit
+  title: "توثيق الحالات الشاذة"
+  description: "يجب توثيق جميع الحالات الشاذة واتخاذ إجراءات تخفيفية"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-AUDIT-007
+  requirement_id: REQ-053
+  category: Audit
+  title: "تأمين مستودع سجلات التدقيق"
+  description: "يجب تأمين مستودع سجلات التدقيق بالتشفير"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-AUDIT-008
+  requirement_id: REQ-054
+  category: Audit
+  title: "تقييد الوصول لسجلات التدقيق"
+  description: "يجب تقييد الوصول لسجلات التدقيق على مسؤولي الأمن فقط"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+# ===== DATA MANAGEMENT (7 controls) =====
+- control_id: SEHE-DATA-001
+  requirement_id: REQ-005
+  category: Data
+  title: "ضوابط السلامة"
+  description: "يجب تطبيق آليات التحقق من سلامة البيانات (Integrity)"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-DATA-002
+  requirement_id: REQ-010
+  category: Data
+  title: "عدم الحذف النهائي"
+  description: "يجب عدم حذف البيانات من SeHE نهائيًا (Soft Delete فقط)"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-DATA-003
+  requirement_id: REQ-011
+  category: Data
+  title: "تعديل البيانات للتصحيحات"
+  description: "يمكن تعديل البيانات لاستيعاب التصحيحات مع الاحتفاظ بالإصدارات"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-DATA-004
+  requirement_id: REQ-012
+  category: Data
+  title: "احتفاظ غير محدد"
+  description: "مدة الاحتفاظ بالمعلومات الصحية غير محددة (إلى أجل غير مسمى)"
+  mandatory: true
+  implementation_status: implemented
+  test_id: null
+
+- control_id: SEHE-DATA-005
+  requirement_id: REQ-038
+  category: Data
+  title: "التحقق من الموافقات"
+  description: "يجب التحقق من موافقة المريض قبل الوصول إلى PHI"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-DATA-006
+  requirement_id: REQ-040
+  category: Data
+  title: "تصنيف البيانات الحساسة"
+  description: "يجب وضع علامة على PHI الحساسة"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-DATA-007
+  requirement_id: REQ-041
+  category: Data
+  title: "ABAC للبيانات الحساسة"
+  description: "يجب فرض حماية إضافية للبيانات الحساسة (ABAC)"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+# ===== ENCRYPTION & PKI (5 controls) =====
+- control_id: SEHE-CRYPTO-001
+  requirement_id: REQ-007
+  category: Encryption
+  title: "تطبيق التشفير"
+  description: "يجب تشفير جميع الاتصالات"
+  mandatory: true
+  implementation_status: partial
+  test_id: RUNTIME-WEB-HEADERS-01
+
+- control_id: SEHE-CRYPTO-002
+  requirement_id: REQ-015
+  category: Encryption
+  title: "تشفير بـ AES أو 3DES"
+  description: "يجب تشفير الاتصالات باستخدام AES أو 3DES"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-CRYPTO-003
+  requirement_id: REQ-020
+  category: PKI
+  title: "شهادات من NCDC فقط"
+  description: "يجب أن تكون جميع الشهادات صادرة من NCDC"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-CRYPTO-004
+  requirement_id: REQ-021
+  category: PKI
+  title: "منع الشهادات الموقعة ذاتيًا"
+  description: "يجب رفض الشهادات الموقعة ذاتيًا"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-CRYPTO-005
+  requirement_id: REQ-031
+  category: PKI
+  title: "مصادقة العقدة بـ TLS"
+  description: "يجب مصادقة جميع HIE nodes باستخدام TLS"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+# ===== IDENTITY MANAGEMENT (4 controls) =====
+- control_id: SEHE-IDENTITY-001
+  requirement_id: REQ-022
+  category: Identity
+  title: "إثبات هوية المستخدمين"
+  description: "يجب إثبات هوية جميع المستخدمين"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-IDENTITY-002
+  requirement_id: REQ-024
+  category: Identity
+  title: "شهادة وجهًا لوجه"
+  description: "يجب التحقق من هوية الأفراد وجهًا لوجه"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-IDENTITY-003
+  requirement_id: REQ-026
+  category: Identity
+  title: "اتفاقية قبل إصدار البيانات"
+  description: "يجب الموافقة على اتفاقية قبل تفعيل الحساب"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-IDENTITY-004
+  requirement_id: REQ-027
+  category: Identity
+  title: "إلغاء الحساب عند الفصل"
+  description: "يجب إلغاء الحساب تلقائيًا عند فصل الموظف"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+# ===== SECURITY MONITORING (2 controls) =====
+- control_id: SEHE-SECURITY-001
+  requirement_id: REQ-016
+  category: Security
+  title: "كشف التسلل (IDS)"
+  description: "يجب تطبيق نظام كشف التسلل"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-SECURITY-002
+  requirement_id: REQ-055
+  category: Security
+  title: "مراقبة شهرية للوصول"
+  description: "يجب مراقبة الوصول بشكل شهري"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+# ===== BREACH MANAGEMENT (3 controls) =====
+- control_id: SEHE-BREACH-001
+  requirement_id: REQ-056
+  category: Breach
+  title: "إخطار خلال يومي عمل"
+  description: "يجب الإبلاغ عن الحوادث خلال يومي عمل"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-BREACH-002
+  requirement_id: REQ-057
+  category: Breach
+  title: "تقرير تحقيق خلال 30 يومًا"
+  description: "يجب إكمال التحقيق خلال 30 يومًا"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-BREACH-003
+  requirement_id: REQ-058
+  category: Breach
+  title: "إخطار خلال 10 أيام عمل"
+  description: "يجب إخطار الجهات المتأثرة خلال 10 أيام عمل"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+# ===== ADDITIONAL CONTROLS (18 controls) =====
+# These are additional requirements from the detailed analysis
+
+- control_id: SEHE-AUTH-008
+  requirement_id: REQ-004
+  category: Authentication
+  title: "الوصول الطارئ"
+  description: "يجب دعم آلية الوصول الطارئ"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-AUDIT-009
+  requirement_id: REQ-052
+  category: Audit
+  title: "احتفاظ 10 سنوات"
+  description: "يجب الاحتفاظ بالوثائق لمدة 10 سنوات على الأقل"
+  mandatory: true
+  implementation_status: partial
+  test_id: null
+
+- control_id: SEHE-DATA-008
+  requirement_id: REQ-044
+  category: Data
+  title: "تقييد المعلومات السريرية"
+  description: "المعلومات السريرية مقيدة على المهنيين الصحيين"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-DATA-009
+  requirement_id: REQ-037
+  category: Data
+  title: "اختبار التحكم في الوصول"
+  description: "يجب اختبار آليات التحكم في الوصول"
+  mandatory: true
+  implementation_status: partial
+  test_id: RUNTIME-RBAC-WRITE-01
+
+- control_id: SEHE-INFRA-001
+  requirement_id: REQ-013
+  category: Infrastructure
+  title: "خطط الطوارئ والاستعادة"
+  description: "يجب وجود خطط للطوارئ والاستعادة"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-PKI-001
+  requirement_id: REQ-023
+  category: PKI
+  title: "شهادات رقمية من NCDC"
+  description: "يجب استخدام شهادات رقمية من NCDC"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-PKI-002
+  requirement_id: REQ-025
+  category: PKI
+  title: "إثبات هوية المنظمات"
+  description: "يجب إثبات هوية المنظمات"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-CONSENT-001
+  requirement_id: REQ-039
+  category: Consent
+  title: "علاقة علاجية"
+  description: "يجب التحقق من وجود علاقة علاجية"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-CONSENT-002
+  requirement_id: REQ-043
+  category: Consent
+  title: "دعم Opt-out"
+  description: "يجب دعم آلية Opt-out"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-STANDARDS-001
+  requirement_id: REQ-046
+  category: Standards
+  title: "دعم ISO 27789 (ATNA)"
+  description: "يجب دعم معيار ISO 27789"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-STANDARDS-002
+  requirement_id: REQ-047
+  category: Standards
+  title: "التوافق مع ISO 27799"
+  description: "يجب التوافق مع معيار ISO 27799"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-CONFIG-001
+  requirement_id: REQ-008
+  category: Configuration
+  title: "تكوين آمن"
+  description: "يجب تطبيق تكوينات أمنية"
+  mandatory: true
+  implementation_status: partial
+  test_id: RUNTIME-CONFIG-01
+
+- control_id: SEHE-CONFIG-002
+  requirement_id: REQ-009
+  category: Configuration
+  title: "إدارة التغيير"
+  description: "يجب وجود عملية إدارة تغيير"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-CONFIG-003
+  requirement_id: REQ-014
+  category: Configuration
+  title: "مراجعة دورية"
+  description: "يجب مراجعة التكوينات بشكل دوري"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-NETWORK-001
+  requirement_id: REQ-017
+  category: Network
+  title: "فصل الشبكات"
+  description: "يجب فصل الشبكات حسب الحساسية"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-NETWORK-002
+  requirement_id: REQ-018
+  category: Network
+  title: "جدار ناري"
+  description: "يجب وجود جدار ناري"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-NETWORK-003
+  requirement_id: REQ-019
+  category: Network
+  title: "مراقبة الشبكة"
+  description: "يجب مراقبة حركة الشبكة"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+
+- control_id: SEHE-AUTH-009
+  requirement_id: REQ-033
+  category: Authentication
+  title: "كلمات مرور قوية"
+  description: "يجب فرض سياسة كلمات مرور قوية"
+  mandatory: true
+  implementation_status: not_implemented
+  test_id: null
+---
