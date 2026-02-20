@@ -1,0 +1,1306 @@
+{
+  "evaluated_at": "2026-02-19T21:25:06.227300",
+  "total_controls": 55,
+  "statistics": {
+    "overall_compliance": 63.6,
+    "total_controls": 55,
+    "passed": 35,
+    "failed": 10,
+    "errors": 10,
+    "by_severity": {
+      "medium": {
+        "total": 45,
+        "passed": 31,
+        "failed": 4
+      },
+      "critical": {
+        "total": 6,
+        "passed": 1,
+        "failed": 5
+      },
+      "high": {
+        "total": 4,
+        "passed": 3,
+        "failed": 1
+      }
+    },
+    "by_pillar": {
+      "Identity": {
+        "total": 13,
+        "passed": 7,
+        "failed": 6,
+        "compliance": 53.8
+      },
+      "Devices": {
+        "total": 13,
+        "passed": 13,
+        "failed": 0,
+        "compliance": 100.0
+      },
+      "Networks": {
+        "total": 9,
+        "passed": 5,
+        "failed": 4,
+        "compliance": 55.6
+      },
+      "Applications and Workloads": {
+        "total": 10,
+        "passed": 10,
+        "failed": 0,
+        "compliance": 100.0
+      },
+      "Cross-Cutting Capabilities": {
+        "total": 10,
+        "passed": 0,
+        "failed": 0,
+        "compliance": 0.0
+      }
+    },
+    "by_standard": {
+      "CCC": {
+        "total": 55,
+        "passed": 35,
+        "compliance": 63.6
+      },
+      "HIPAA": {
+        "total": 55,
+        "passed": 35,
+        "compliance": 63.6
+      },
+      "SeHE": {
+        "total": 55,
+        "passed": 35,
+        "compliance": 63.6
+      }
+    }
+  },
+  "controls": [
+    {
+      "rule_id": "IDN-001",
+      "control_id": "CCC-2-2-P-1-6",
+      "control_text": "IAM (Provisioning/Deprovisioning)",
+      "pillar": "Identity",
+      "severity": "medium",
+      "status": "fail",
+      "violations": [
+        {
+          "control_id": "CCC-2-2-P-1-6",
+          "message": "IAM (Provisioning/Deprovisioning): admin-user",
+          "resource": "admin-user",
+          "rule_id": "IDN-001",
+          "severity": "medium"
+        }
+      ],
+      "standards": {
+        "CCC": [
+          "2-2-P-1-6 / 2-2-T-1-1"
+        ],
+        "HIPAA": [
+          "164.308(a)(3) Workforce Security"
+        ],
+        "SeHE": [
+          "6.3.2",
+          "6.3.5",
+          "7.3.7"
+        ]
+      }
+    },
+    {
+      "rule_id": "IDN-002",
+      "control_id": "CCC-2-2-P-1-9",
+      "control_text": "Privileged Access Management (PAM) / Approval Workflow",
+      "pillar": "Identity",
+      "severity": "critical",
+      "status": "fail",
+      "violations": [
+        {
+          "control_id": "CCC-2-2-P-1-9",
+          "message": "Privileged Access Management (PAM) / Approval Workflow: admin-role",
+          "resource": "admin-role",
+          "rule_id": "IDN-002",
+          "severity": "critical"
+        }
+      ],
+      "standards": {
+        "CCC": [
+          "2-2-P-1-9"
+        ],
+        "HIPAA": [
+          "164.308(a)(3) Workforce Security"
+        ],
+        "SeHE": [
+          "7.3.2",
+          "8.3.4"
+        ]
+      }
+    },
+    {
+      "rule_id": "IDN-003",
+      "control_id": "CCC-2-2-T-1-2",
+      "control_text": "Identity Federation / SSO",
+      "pillar": "Identity",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-2-T-1-2"
+        ],
+        "HIPAA": [
+          "164.312(d) Authentication"
+        ],
+        "SeHE": [
+          "6.3.4"
+        ]
+      }
+    },
+    {
+      "rule_id": "IDN-004",
+      "control_id": "CCC-2-2-P-1-7",
+      "control_text": "RBAC/ABAC + MFA",
+      "pillar": "Identity",
+      "severity": "critical",
+      "status": "fail",
+      "violations": [
+        {
+          "control_id": "CCC-2-2-P-1-7",
+          "message": "RBAC/ABAC + MFA: admin-role",
+          "resource": "admin-role",
+          "rule_id": "IDN-004",
+          "severity": "critical"
+        }
+      ],
+      "standards": {
+        "CCC": [
+          "2-2-P-1-7"
+        ],
+        "HIPAA": [
+          "164.308(a)(4) Info Access Mgmt + 164.312(d) Authentication"
+        ],
+        "SeHE": [
+          "7.3.4",
+          "7.3.5"
+        ]
+      }
+    },
+    {
+      "rule_id": "IDN-005",
+      "control_id": "CCC-2-2-P-1-11",
+      "control_text": "MFA (Authentication Strength)",
+      "pillar": "Identity",
+      "severity": "critical",
+      "status": "fail",
+      "violations": [
+        {
+          "control_id": "CCC-2-2-P-1-11",
+          "message": "MFA (Authentication Strength): admin-role",
+          "resource": "admin-role",
+          "rule_id": "IDN-005",
+          "severity": "critical"
+        }
+      ],
+      "standards": {
+        "CCC": [
+          "2-2-P-1-11 / 2-2-T-1-4"
+        ],
+        "HIPAA": [
+          "164.312(d) Person/Entity Authentication"
+        ],
+        "SeHE": [
+          "7.3.4",
+          "7.3.5"
+        ]
+      }
+    },
+    {
+      "rule_id": "IDN-006",
+      "control_id": "CCC-2-2-T-1-2",
+      "control_text": "Encryption + IAM Binding",
+      "pillar": "Identity",
+      "severity": "critical",
+      "status": "fail",
+      "violations": [
+        {
+          "control_id": "CCC-2-2-T-1-2",
+          "message": "Encryption + IAM Binding: admin-user",
+          "resource": "admin-user",
+          "rule_id": "IDN-006",
+          "severity": "critical"
+        }
+      ],
+      "standards": {
+        "CCC": [
+          "2-2-T-1-2"
+        ],
+        "HIPAA": [
+          "164.312(a)(2)(iv) Encryption/Decryption"
+        ],
+        "SeHE": [
+          "6.3.1",
+          "6.3.3"
+        ]
+      }
+    },
+    {
+      "rule_id": "IDN-007",
+      "control_id": "CCC-2-2-P-1-10",
+      "control_text": "Session Management (Timeout, Lockout)",
+      "pillar": "Identity",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-2-P-1-10 / 2-2-T-1-3"
+        ],
+        "HIPAA": [
+          "164.312(a)(2)(iii) Automatic Logoff"
+        ],
+        "SeHE": [
+          "7.3.1",
+          "7.3.2"
+        ]
+      }
+    },
+    {
+      "rule_id": "IDN-008",
+      "control_id": "CCC-2-2-T-1-3",
+      "control_text": "Session Policies (Re-authentication, Step-up MFA)",
+      "pillar": "Identity",
+      "severity": "critical",
+      "status": "fail",
+      "violations": [
+        {
+          "control_id": "CCC-2-2-T-1-3",
+          "message": "Session Policies (Re-authentication, Step-up MFA): admin-role",
+          "resource": "admin-role",
+          "rule_id": "IDN-008",
+          "severity": "critical"
+        }
+      ],
+      "standards": {
+        "CCC": [
+          "2-2-T-1-3"
+        ],
+        "HIPAA": [
+          "164.312(a)(2)(iii) Automatic Logoff"
+        ],
+        "SeHE": [
+          "7.3.1",
+          "7.3.2"
+        ]
+      }
+    },
+    {
+      "rule_id": "IDN-009",
+      "control_id": "CCC-2-2-T-1-5",
+      "control_text": "SIEM + Identity Logs",
+      "pillar": "Identity",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-2-T-1-5; 2-11-P-1-6"
+        ],
+        "HIPAA": [
+          "164.312(b) Audit Controls"
+        ],
+        "SeHE": [
+          "7.3.1",
+          "8.3.2"
+        ]
+      }
+    },
+    {
+      "rule_id": "IDN-010",
+      "control_id": "CCC-2-2-P-1-6",
+      "control_text": "Unique User Identification",
+      "pillar": "Identity",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-2-P-1-6"
+        ],
+        "HIPAA": [
+          "164.312(a)(2)(i) Unique User ID"
+        ],
+        "SeHE": [
+          "6.3.2",
+          "6.3.3"
+        ]
+      }
+    },
+    {
+      "rule_id": "IDN-011",
+      "control_id": "CCC-2-2-P-1-9",
+      "control_text": "Emergency Access Procedures (Break Glass)",
+      "pillar": "Identity",
+      "severity": "high",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-2-P-1-9"
+        ],
+        "HIPAA": [
+          "164.312(a)(2)(ii) Emergency Access"
+        ],
+        "SeHE": [
+          "7.3.2"
+        ]
+      }
+    },
+    {
+      "rule_id": "IDN-012",
+      "control_id": "CCC-2-2-P-1-7",
+      "control_text": "Periodic Access Review",
+      "pillar": "Identity",
+      "severity": "high",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-2-P-1-7"
+        ],
+        "HIPAA": [
+          "164.308(a)(3) Workforce Security (Access Review)"
+        ],
+        "SeHE": [
+          "7.3.1"
+        ]
+      }
+    },
+    {
+      "rule_id": "IDN-013",
+      "control_id": "CCC-2-11-P-1-6",
+      "control_text": "Identity Log Review / Activity Monitoring",
+      "pillar": "Identity",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-11-P-1-6"
+        ],
+        "HIPAA": [
+          "164.308(a)(1)(ii)(D) IS Activity Review"
+        ],
+        "SeHE": [
+          "8.3.2"
+        ]
+      }
+    },
+    {
+      "rule_id": "DEV-014",
+      "control_id": "CCC-2-1-P-1-1",
+      "control_text": "Device Inventory & Ownership",
+      "pillar": "Devices",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-1-P-1-1",
+          "2-1-P-1-2",
+          "2-1-T-1-1"
+        ],
+        "HIPAA": [
+          "164.310(d)(2)(ii) Media Re-use; 164.310(c) Workstation Security"
+        ],
+        "SeHE": [
+          "2-1 (Asset Mgmt)"
+        ]
+      }
+    },
+    {
+      "rule_id": "DEV-015",
+      "control_id": "CCC-2-3-P-1-1",
+      "control_text": "Secure Configuration & Hardening",
+      "pillar": "Devices",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-3-P-1-1",
+          "2-3-P-1-3",
+          "2-3-P-1-7"
+        ],
+        "HIPAA": [
+          "164.308(a)(1)(ii)(D) Security Config Mgmt"
+        ],
+        "SeHE": [
+          "2-3 (Information Protection)"
+        ]
+      }
+    },
+    {
+      "rule_id": "DEV-016",
+      "control_id": "CCC-2-3-P-1-10",
+      "control_text": "Endpoint Detection & Response (EDR)",
+      "pillar": "Devices",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-3-P-1-10"
+        ],
+        "HIPAA": [
+          "164.308(a)(5)(ii)(B) Protection from Malicious Software"
+        ],
+        "SeHE": [
+          "2-6 (Endpoint/MDM)",
+          "2-9 (Vulnerability Mgmt)"
+        ]
+      }
+    },
+    {
+      "rule_id": "DEV-017",
+      "control_id": "CCC-2-2-P-1-2",
+      "control_text": "Session Security (lockout/timeout)",
+      "pillar": "Devices",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-2-P-1-2",
+          "2-2-P-1-4",
+          "2-2-T-1-3"
+        ],
+        "HIPAA": [
+          "164.312(a)(2)(iii) Automatic Logoff; 164.312(d) Authentication"
+        ],
+        "SeHE": [
+          "2-2 (Access Control)"
+        ]
+      }
+    },
+    {
+      "rule_id": "DEV-018",
+      "control_id": "CCC-2-5-P-1-1",
+      "control_text": "Mobile Device Management (MDM)",
+      "pillar": "Devices",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-5-P-1-1..4",
+          "2-5-T-1-1"
+        ],
+        "HIPAA": [
+          "164.310(d)(2)(i) Disposal; 164.310(d)(2)(ii) Re-use"
+        ],
+        "SeHE": [
+          "2-6 (Mobile Devices Security)"
+        ]
+      }
+    },
+    {
+      "rule_id": "DEV-019",
+      "control_id": "CCC-2-17-P-3-1",
+      "control_text": "Removable Media Control",
+      "pillar": "Devices",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-17-P-3-1..6"
+        ],
+        "HIPAA": [
+          "164.310(d)(2)(i) Disposal; 164.310(d)(2)(ii) Re-use"
+        ],
+        "SeHE": [
+          "2-14 (Storage Media Security)"
+        ]
+      }
+    },
+    {
+      "rule_id": "DEV-020",
+      "control_id": "CCC-2-13-P-1-1",
+      "control_text": "Physical Device Security",
+      "pillar": "Devices",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-13-P-1-1..3"
+        ],
+        "HIPAA": [
+          "164.310(b) Facility Access; 164.310(c) Workstation Security"
+        ],
+        "SeHE": [
+          "2-13 (Physical Security)"
+        ]
+      }
+    },
+    {
+      "rule_id": "DEV-021",
+      "control_id": "CCC-2-9-P-1-1",
+      "control_text": "Vulnerability & Patch Management",
+      "pillar": "Devices",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-9-P-1-1",
+          "2-9-T-1-1"
+        ],
+        "HIPAA": [
+          "164.308(a)(8) Evaluation"
+        ],
+        "SeHE": [
+          "2-9 (Vulnerability Mgmt)"
+        ]
+      }
+    },
+    {
+      "rule_id": "DEV-022",
+      "control_id": "CCC-2-10-P-1-1",
+      "control_text": "Penetration Testing",
+      "pillar": "Devices",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-10-P-1-1"
+        ],
+        "HIPAA": [
+          "164.308(a)(8) Evaluation"
+        ],
+        "SeHE": [
+          "2-10 (Pen Testing)"
+        ]
+      }
+    },
+    {
+      "rule_id": "DEV-023",
+      "control_id": "CCC-2-6-P-1-1",
+      "control_text": "Data Use & Export Control",
+      "pillar": "Devices",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-6-P-1-1",
+          "2-6-P-1-5",
+          "2-6-T-1-2"
+        ],
+        "HIPAA": [
+          "164.312(c)(1) Integrity; 164.312(e)(1) Transmission Security"
+        ],
+        "SeHE": [
+          "2-3 (Info Protection)",
+          "2-6 (Data Protection)"
+        ]
+      }
+    },
+    {
+      "rule_id": "DEV-024",
+      "control_id": "CCC-2-7-P-1-1",
+      "control_text": "Cryptography & Certificates",
+      "pillar": "Devices",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-7-P-1-1",
+          "2-7-P-1-2",
+          "2-7-T-1-1",
+          "2-7-T-1-2",
+          "2-15"
+        ],
+        "HIPAA": [
+          "164.312(e)(1) Transmission Security; 164.312(a)(2)(iv) Encryption"
+        ],
+        "SeHE": [
+          "2-7 (Cryptography)",
+          "2-15 (Key Mgmt)"
+        ]
+      }
+    },
+    {
+      "rule_id": "DEV-025",
+      "control_id": "CCC-2-8-P-1-1",
+      "control_text": "Backup & Recovery Security",
+      "pillar": "Devices",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-8-P-1-1",
+          "2-8-P-1-2"
+        ],
+        "HIPAA": [
+          "164.308(a)(7)(ii)(A) Data Backup Plan"
+        ],
+        "SeHE": [
+          "3-1 (BCM / Backup)"
+        ]
+      }
+    },
+    {
+      "rule_id": "DEV-026",
+      "control_id": "CCC-2-3-P-1-5",
+      "control_text": "Isolation of Security Functions",
+      "pillar": "Devices",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-3-P-1-5",
+          "2-3-P-1-8"
+        ],
+        "HIPAA": [
+          "164.308(a)(1)(ii)(B) Risk Mgmt; 164.312(a)(1) Access Control"
+        ],
+        "SeHE": [
+          "2-3 (Information Protection)"
+        ]
+      }
+    },
+    {
+      "rule_id": "NET-027",
+      "control_id": "CCC-2-4-P-1-1",
+      "control_text": "Network Segmentation & Isolation",
+      "pillar": "Networks",
+      "severity": "medium",
+      "status": "fail",
+      "violations": [
+        {
+          "control_id": "CCC-2-4-P-1-1",
+          "message": "Network Segmentation & Isolation: allow-all",
+          "resource": "allow-all",
+          "rule_id": "NET-027",
+          "severity": "medium"
+        }
+      ],
+      "standards": {
+        "CCC": [
+          "2-4-P-1-1",
+          "2-4-P-1-2"
+        ],
+        "HIPAA": [
+          "164.312(e)(1) Transmission Security; 164.308(a)(1)(ii)(D) Security Mgmt Process"
+        ],
+        "SeHE": [
+          "2-5 (Network Protection)"
+        ]
+      }
+    },
+    {
+      "rule_id": "NET-028",
+      "control_id": "CCC-2-4-P-1-4",
+      "control_text": "DDoS & Traffic Anomaly Protection",
+      "pillar": "Networks",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-4-P-1-4"
+        ],
+        "HIPAA": [
+          "164.308(a)(1)(ii)(B) Risk Mgmt; 164.308(a)(8) Evaluation"
+        ],
+        "SeHE": [
+          "2-5 (Network Protection); 2-9 (Threat Mgmt)"
+        ]
+      }
+    },
+    {
+      "rule_id": "NET-029",
+      "control_id": "CCC-2-4-P-1-3",
+      "control_text": "Network Access Control (NAC)",
+      "pillar": "Networks",
+      "severity": "high",
+      "status": "fail",
+      "violations": [
+        {
+          "control_id": "CCC-2-4-P-1-3",
+          "message": "Network Access Control (NAC): allow-all",
+          "resource": "allow-all",
+          "rule_id": "NET-029",
+          "severity": "high"
+        }
+      ],
+      "standards": {
+        "CCC": [
+          "2-2 (IAM) + 2-4-P-1-3"
+        ],
+        "HIPAA": [
+          "164.312(a)(1) Access Control; 164.312(d) Authentication"
+        ],
+        "SeHE": [
+          "2-2 (Access Control); 2-5 (Network Protection)"
+        ]
+      }
+    },
+    {
+      "rule_id": "NET-030",
+      "control_id": "CCC-2-2-P-1-10",
+      "control_text": "Secure Remote Access / VPN",
+      "pillar": "Networks",
+      "severity": "high",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-2-P-1-10",
+          "2-4-P-1-5"
+        ],
+        "HIPAA": [
+          "164.312(e)(1) Transmission Security; 164.310(b) Facility Access (remote)"
+        ],
+        "SeHE": [
+          "2-5 (Network Protection)"
+        ]
+      }
+    },
+    {
+      "rule_id": "NET-031",
+      "control_id": "CCC-2-7-T-1-2",
+      "control_text": "Traffic Encryption (TLS/IPSec)",
+      "pillar": "Networks",
+      "severity": "critical",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-7 (Cryptography); 2-7-T-1-2"
+        ],
+        "HIPAA": [
+          "164.312(e)(1) Transmission Security"
+        ],
+        "SeHE": [
+          "2-7 (Cryptography)"
+        ]
+      }
+    },
+    {
+      "rule_id": "NET-032",
+      "control_id": "CCC-2-4-P-1-6",
+      "control_text": "Firewall & IDS/IPS Controls",
+      "pillar": "Networks",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-4-P-1-6",
+          "2-4-P-1-7"
+        ],
+        "HIPAA": [
+          "164.308(a)(5)(ii)(B) Protection from Malicious Software; 164.312(c)(1) Integrity"
+        ],
+        "SeHE": [
+          "2-5 (Network Protection)"
+        ]
+      }
+    },
+    {
+      "rule_id": "NET-033",
+      "control_id": "CCC-2-11-P-1-6",
+      "control_text": "Network Activity Monitoring & Logging",
+      "pillar": "Networks",
+      "severity": "medium",
+      "status": "fail",
+      "violations": [
+        {
+          "control_id": "CCC-2-11-P-1-6",
+          "message": "Network Activity Monitoring & Logging: allow-all",
+          "resource": "allow-all",
+          "rule_id": "NET-033",
+          "severity": "medium"
+        }
+      ],
+      "standards": {
+        "CCC": [
+          "2-11 (Event Logs & Monitoring); 2-11-P-1-6"
+        ],
+        "HIPAA": [
+          "164.312(b) Audit Controls; 164.308(a)(1)(ii)(D) Activity Review"
+        ],
+        "SeHE": [
+          "7.3.1",
+          "8.3.2 (Logging & Monitoring)"
+        ]
+      }
+    },
+    {
+      "rule_id": "NET-034",
+      "control_id": "CCC-2-10-P-1-1",
+      "control_text": "Periodic Network Security Testing",
+      "pillar": "Networks",
+      "severity": "medium",
+      "status": "fail",
+      "violations": [
+        {
+          "control_id": "CCC-2-10-P-1-1",
+          "message": "Periodic Network Security Testing: allow-all",
+          "resource": "allow-all",
+          "rule_id": "NET-034",
+          "severity": "medium"
+        }
+      ],
+      "standards": {
+        "CCC": [
+          "2-10-P-1-1 (Pen Testing)"
+        ],
+        "HIPAA": [
+          "164.308(a)(8) Evaluation (Technical Testing)"
+        ],
+        "SeHE": [
+          "2-10 (Pen Testing)"
+        ]
+      }
+    },
+    {
+      "rule_id": "NET-035",
+      "control_id": "CCC-2-3-P-1-5",
+      "control_text": "Segregation of Security & Mgmt Planes",
+      "pillar": "Networks",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-3-P-1-5",
+          "2-4-P-1-2"
+        ],
+        "HIPAA": [
+          "164.308(a)(1)(ii)(B) Risk Mgmt; 164.312(a)(1) Access Control"
+        ],
+        "SeHE": [
+          "2-3 (Info Protection)",
+          "2-5 (Network Protection)"
+        ]
+      }
+    },
+    {
+      "rule_id": "APP-036",
+      "control_id": "CCC-2-1 (Asset Mgmt)",
+      "control_text": "Application Inventory & Ownership",
+      "pillar": "Applications and Workloads",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-1 (Asset Mgmt)"
+        ],
+        "HIPAA": [
+          "164.308(a)(1)(ii)(A) Risk Analysis"
+        ],
+        "SeHE": [
+          "6.4.1",
+          "6.4.2"
+        ]
+      }
+    },
+    {
+      "rule_id": "APP-037",
+      "control_id": "CCC-2-16-P-1-1",
+      "control_text": "Secure Software Development Lifecycle (SSDLC)",
+      "pillar": "Applications and Workloads",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-16 (Application Security); 2-16-P-1-1..6"
+        ],
+        "HIPAA": [
+          "164.308(a)(1)(ii)(D) Information System Activity Review"
+        ],
+        "SeHE": [
+          "6.4.3",
+          "6.4.4"
+        ]
+      }
+    },
+    {
+      "rule_id": "APP-038",
+      "control_id": "CCC-2-16-P-1-3",
+      "control_text": "Code Review & Static/Dynamic Analysis",
+      "pillar": "Applications and Workloads",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-16-P-1-3",
+          "2-16-P-1-4"
+        ],
+        "HIPAA": [
+          "164.308(a)(8) Evaluation"
+        ],
+        "SeHE": [
+          "6.4.4"
+        ]
+      }
+    },
+    {
+      "rule_id": "APP-039",
+      "control_id": "CCC-2-9-P-1-1",
+      "control_text": "Application Vulnerability Scanning",
+      "pillar": "Applications and Workloads",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-9 (Vulnerability Mgmt); 2-9-P-1-1"
+        ],
+        "HIPAA": [
+          "164.308(a)(8) Evaluation"
+        ],
+        "SeHE": [
+          "2-9 (Vulnerability Mgmt)"
+        ]
+      }
+    },
+    {
+      "rule_id": "APP-040",
+      "control_id": "CCC-2-10-P-1-1",
+      "control_text": "Application Penetration Testing",
+      "pillar": "Applications and Workloads",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-10 (Pen Testing); 2-10-P-1-1"
+        ],
+        "HIPAA": [
+          "164.308(a)(8) Evaluation"
+        ],
+        "SeHE": [
+          "2-10 (Pen Testing)"
+        ]
+      }
+    },
+    {
+      "rule_id": "APP-041",
+      "control_id": "CCC-2-16-P-1-5",
+      "control_text": "Runtime Application Protection (RASP/WAF)",
+      "pillar": "Applications and Workloads",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-16-P-1-5"
+        ],
+        "HIPAA": [
+          "164.312(c)(1) Integrity; 164.312(e)(1) Transmission Security"
+        ],
+        "SeHE": [
+          "6.4.5",
+          "7.3.4"
+        ]
+      }
+    },
+    {
+      "rule_id": "APP-042",
+      "control_id": "CCC-2-16-P-1-2",
+      "control_text": "Secrets & API Key Management",
+      "pillar": "Applications and Workloads",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-15 (Key Mgmt); 2-16-P-1-2"
+        ],
+        "HIPAA": [
+          "164.312(a)(2)(iv) Encryption/Decryption"
+        ],
+        "SeHE": [
+          "6.4.6"
+        ]
+      }
+    },
+    {
+      "rule_id": "APP-043",
+      "control_id": "CCC-2-16-P-1-6",
+      "control_text": "Container & Cloud Workload Hardening",
+      "pillar": "Applications and Workloads",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-16-P-1-6; 2-3-P-1-7"
+        ],
+        "HIPAA": [
+          "164.308(a)(1)(ii)(B) Risk Management"
+        ],
+        "SeHE": [
+          "6.4.7",
+          "7.3.4"
+        ]
+      }
+    },
+    {
+      "rule_id": "APP-044",
+      "control_id": "CCC-2-3-P-1-5",
+      "control_text": "Workload Isolation & Segregation",
+      "pillar": "Applications and Workloads",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-3-P-1-5",
+          "2-3-P-1-8"
+        ],
+        "HIPAA": [
+          "164.312(a)(1) Access Control"
+        ],
+        "SeHE": [
+          "6.4.7"
+        ]
+      }
+    },
+    {
+      "rule_id": "APP-045",
+      "control_id": "CCC-2-11-P-1-6",
+      "control_text": "Logging & Monitoring of Applications",
+      "pillar": "Applications and Workloads",
+      "severity": "medium",
+      "status": "pass",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-11 (Event Logs & Monitoring); 2-11-P-1-6"
+        ],
+        "HIPAA": [
+          "164.312(b) Audit Controls"
+        ],
+        "SeHE": [
+          "7.3.1",
+          "8.3.2"
+        ]
+      }
+    },
+    {
+      "rule_id": "CCC-046",
+      "control_id": "CCC-2-11-P-1-6",
+      "control_text": "Centralized Logging & SIEM",
+      "pillar": "Cross-Cutting Capabilities",
+      "severity": "medium",
+      "status": "error",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-11 (Event Logs & Monitoring); 2-11-P-1-6"
+        ],
+        "HIPAA": [
+          "164.312(b) Audit Controls"
+        ],
+        "SeHE": [
+          "7.3.1",
+          "8.3.2"
+        ]
+      }
+    },
+    {
+      "rule_id": "CCC-047",
+      "control_id": "CCC-2-12-P-1-4",
+      "control_text": "Threat Intelligence Integration",
+      "pillar": "Cross-Cutting Capabilities",
+      "severity": "medium",
+      "status": "error",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-12 (Incident & Threat Mgmt); 2-12-P-1-4"
+        ],
+        "HIPAA": [
+          "164.308(a)(6)(ii) Response and Reporting"
+        ],
+        "SeHE": [
+          "2-12 (Threat Intelligence)"
+        ]
+      }
+    },
+    {
+      "rule_id": "CCC-048",
+      "control_id": "CCC-2-12-P-1-1",
+      "control_text": "Incident Detection & Response",
+      "pillar": "Cross-Cutting Capabilities",
+      "severity": "medium",
+      "status": "error",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-12 (Incident Mgmt); 2-12-P-1-1..3"
+        ],
+        "HIPAA": [
+          "164.308(a)(6)(ii) Response and Reporting"
+        ],
+        "SeHE": [
+          "2-12 (Incident Mgmt)"
+        ]
+      }
+    },
+    {
+      "rule_id": "CCC-049",
+      "control_id": "CCC-2-3-P-1-7",
+      "control_text": "Automated Policy Enforcement (Policy-as-Code)",
+      "pillar": "Cross-Cutting Capabilities",
+      "severity": "medium",
+      "status": "error",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-3-P-1-7; 2-16-P-1-1"
+        ],
+        "HIPAA": [
+          "164.312(c)(1) Integrity; 164.308(a)(1)(ii)(D) IS Activity Review"
+        ],
+        "SeHE": [
+          "6.3.3",
+          "6.4.3"
+        ]
+      }
+    },
+    {
+      "rule_id": "CCC-050",
+      "control_id": "CCC-2-9 (Vulnerability Mgmt); 2-11 (Monitoring)",
+      "control_text": "Continuous Compliance Monitoring",
+      "pillar": "Cross-Cutting Capabilities",
+      "severity": "medium",
+      "status": "error",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-9 (Vulnerability Mgmt); 2-11 (Monitoring)"
+        ],
+        "HIPAA": [
+          "164.308(a)(8) Evaluation"
+        ],
+        "SeHE": [
+          "7.3.1",
+          "8.3.2"
+        ]
+      }
+    },
+    {
+      "rule_id": "CCC-051",
+      "control_id": "CCC-2-15 (Key Management)",
+      "control_text": "Cryptographic Key Management",
+      "pillar": "Cross-Cutting Capabilities",
+      "severity": "medium",
+      "status": "error",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-15 (Key Management)"
+        ],
+        "HIPAA": [
+          "164.312(a)(2)(iv) Encryption/Decryption"
+        ],
+        "SeHE": [
+          "2-15 (Key Management)"
+        ]
+      }
+    },
+    {
+      "rule_id": "CCC-052",
+      "control_id": "CCC-2-8 (Backup & Recovery Mgmt)",
+      "control_text": "Backup & Recovery (Resilience)",
+      "pillar": "Cross-Cutting Capabilities",
+      "severity": "medium",
+      "status": "error",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-8 (Backup & Recovery Mgmt)"
+        ],
+        "HIPAA": [
+          "164.308(a)(7)(ii)(A) Data Backup Plan; 164.308(a)(7)(ii)(B) Disaster Recovery"
+        ],
+        "SeHE": [
+          "3-1 (Business Continuity)"
+        ]
+      }
+    },
+    {
+      "rule_id": "CCC-053",
+      "control_id": "CCC-2-3-P-1-3",
+      "control_text": "Configuration & Change Management",
+      "pillar": "Cross-Cutting Capabilities",
+      "severity": "medium",
+      "status": "error",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-3 (System Protection); 2-3-P-1-3"
+        ],
+        "HIPAA": [
+          "164.308(a)(1)(ii)(D) IS Activity Review"
+        ],
+        "SeHE": [
+          "6.3.3",
+          "6.4.4"
+        ]
+      }
+    },
+    {
+      "rule_id": "CCC-054",
+      "control_id": "CCC-2-16-P-1-1",
+      "control_text": "Security Awareness for Developers/Users (Technical Focus)",
+      "pillar": "Cross-Cutting Capabilities",
+      "severity": "medium",
+      "status": "error",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-16-P-1-1; 2-3-P-1-7"
+        ],
+        "HIPAA": [
+          "164.308(a)(5)(ii)(B) Protection from Malicious Software"
+        ],
+        "SeHE": [
+          "6.4.3"
+        ]
+      }
+    },
+    {
+      "rule_id": "CCC-055",
+      "control_id": "CCC-2-12-P-1-5",
+      "control_text": "Metrics & Reporting Automation",
+      "pillar": "Cross-Cutting Capabilities",
+      "severity": "medium",
+      "status": "error",
+      "violations": [],
+      "standards": {
+        "CCC": [
+          "2-12-P-1-5"
+        ],
+        "HIPAA": [
+          "164.308(a)(8) Evaluation"
+        ],
+        "SeHE": [
+          "7.3.1",
+          "7.3.2"
+        ]
+      }
+    }
+  ]
+}
