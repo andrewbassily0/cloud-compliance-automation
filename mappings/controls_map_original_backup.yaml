@@ -1,0 +1,80 @@
+---
+- zero_trust_pillar: Identity
+  domain: IAM
+  control_id: CCC-2-2-P-1-6
+  seHe_refs: ["6.3.2", "6.3.5", "7.3.7"]
+  hipaa_refs: ["164.308(a)(3)"]
+  control_text: "Provision/deprovision access with least privilege and timely revocation."
+  rule_id: IDN-LEAST-PRIV-001
+  rule_query: "iam.users.policies -> must_not_include: '*' actions"
+  evidence_type: config
+  evidence_source: ["tfplan", "checkov"]
+  pass_criteria: "No wildcard actions attached to any user/role; privileged roles enforce MFA"
+  severity: high
+
+- zero_trust_pillar: Identity
+  domain: IAM
+  control_id: CCC-2-2-P-1-9
+  seHe_refs: ["7.3.2", "8.3.4"]
+  hipaa_refs: ["164.308(a)(3)"]
+  control_text: "Privileged Access requires approval and MFA."
+  rule_id: IDN-PAM-MFA-002
+  rule_query: "iam.roles[is_privileged].mfa_enforced == true"
+  evidence_type: config
+  evidence_source: ["tfplan", "runtime"]
+  pass_criteria: "All privileged roles have MFA enforced"
+  severity: critical
+
+- zero_trust_pillar: Network
+  domain: Segmentation
+  control_id: CCC-3-1-N-2
+  seHe_refs: ["8.2.1"]
+  hipaa_refs: ["164.312(a)(1)"]
+  control_text: "Micro-segmentation and deny-by-default for inbound."
+  rule_id: NET-DENY-DEFAULT-001
+  rule_query: "network.ingress.cidr != '0.0.0.0/0' except via ports [80,443] behind WAF"
+  evidence_type: config
+  evidence_source: ["tfplan", "runtime"]
+  pass_criteria: "No 0.0.0.0/0 inbound rules except 80/443 via WAF/public LB"
+  severity: critical
+
+- zero_trust_pillar: Network
+  domain: Segmentation
+  control_id: CCC-3-1-N-3
+  seHe_refs: ["8.2.2"]
+  hipaa_refs: ["164.312(b)"]
+  control_text: "Restrict SSH/RDP to administrative subnets or bastion."
+  rule_id: NET-ADMIN-ACCESS-002
+  rule_query: "network.ingress[ssh,rdp].allowed_cidrs ⊆ admin_cidrs"
+  evidence_type: config
+  evidence_source: ["tfplan", "runtime"]
+  pass_criteria: "No SSH/RDP from internet; only from admin/bastion"
+  severity: high
+
+- zero_trust_pillar: Data
+  domain: Encryption
+  control_id: CCC-5-1-D-1
+  seHe_refs: ["9.1.1"]
+  hipaa_refs: ["164.312(a)(2)(iv)"]
+  control_text: "Encrypt data at rest with managed keys."
+  rule_id: DATA-ENC-AT-REST-001
+  rule_query: "storage.buckets[*].encryption.enabled == true"
+  evidence_type: config
+  evidence_source: ["tfplan", "runtime"]
+  pass_criteria: "All storage/services use encryption at rest"
+  severity: critical
+
+- zero_trust_pillar: Workload
+  domain: Hardening
+  control_id: CCC-4-2-W-1
+  seHe_refs: ["8.4.1"]
+  hipaa_refs: ["164.308(a)(1)(ii)(D)"]
+  control_text: "Workloads meet CIS baseline; no critical CVEs."
+  rule_id: WRK-CIS-CVE-001
+  rule_query: "images[*].cis_level >= 1 AND images[*].critical_cves == 0"
+  evidence_type: scan
+  evidence_source: ["checkov", "runtime"]
+  pass_criteria: "All images pass CIS L1 and zero critical CVEs"
+  severity: high
+
+---

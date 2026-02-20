@@ -1,80 +1,819 @@
----
 - zero_trust_pillar: Identity
-  domain: IAM
   control_id: CCC-2-2-P-1-6
-  seHe_refs: ["6.3.2", "6.3.5", "7.3.7"]
-  hipaa_refs: ["164.308(a)(3)"]
-  control_text: "Provision/deprovision access with least privilege and timely revocation."
-  rule_id: IDN-LEAST-PRIV-001
-  rule_query: "iam.users.policies -> must_not_include: '*' actions"
+  seHe_refs:
+  - 6.3.2
+  - 6.3.5
+  - 7.3.7
+  hipaa_refs:
+  - 164.308(a)(3) Workforce Security
+  ccc_refs:
+  - 2-2-P-1-6 / 2-2-T-1-1
+  control_text: IAM (Provisioning/Deprovisioning)
+  rule_id: IDN-001
   evidence_type: config
-  evidence_source: ["tfplan", "checkov"]
-  pass_criteria: "No wildcard actions attached to any user/role; privileged roles enforce MFA"
-  severity: high
-
+  evidence_source:
+  - tfplan
+  severity: medium
 - zero_trust_pillar: Identity
-  domain: IAM
   control_id: CCC-2-2-P-1-9
-  seHe_refs: ["7.3.2", "8.3.4"]
-  hipaa_refs: ["164.308(a)(3)"]
-  control_text: "Privileged Access requires approval and MFA."
-  rule_id: IDN-PAM-MFA-002
-  rule_query: "iam.roles[is_privileged].mfa_enforced == true"
+  seHe_refs:
+  - 7.3.2
+  - 8.3.4
+  hipaa_refs:
+  - 164.308(a)(3) Workforce Security
+  ccc_refs:
+  - 2-2-P-1-9
+  control_text: Privileged Access Management (PAM) / Approval Workflow
+  rule_id: IDN-002
   evidence_type: config
-  evidence_source: ["tfplan", "runtime"]
-  pass_criteria: "All privileged roles have MFA enforced"
+  evidence_source:
+  - tfplan
   severity: critical
-
-- zero_trust_pillar: Network
-  domain: Segmentation
-  control_id: CCC-3-1-N-2
-  seHe_refs: ["8.2.1"]
-  hipaa_refs: ["164.312(a)(1)"]
-  control_text: "Micro-segmentation and deny-by-default for inbound."
-  rule_id: NET-DENY-DEFAULT-001
-  rule_query: "network.ingress.cidr != '0.0.0.0/0' except via ports [80,443] behind WAF"
+- zero_trust_pillar: Identity
+  control_id: CCC-2-2-T-1-2
+  seHe_refs:
+  - 6.3.4
+  hipaa_refs:
+  - 164.312(d) Authentication
+  ccc_refs:
+  - 2-2-T-1-2
+  control_text: Identity Federation / SSO
+  rule_id: IDN-003
   evidence_type: config
-  evidence_source: ["tfplan", "runtime"]
-  pass_criteria: "No 0.0.0.0/0 inbound rules except 80/443 via WAF/public LB"
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Identity
+  control_id: CCC-2-2-P-1-7
+  seHe_refs:
+  - 7.3.4
+  - 7.3.5
+  hipaa_refs:
+  - 164.308(a)(4) Info Access Mgmt + 164.312(d) Authentication
+  ccc_refs:
+  - 2-2-P-1-7
+  control_text: RBAC/ABAC + MFA
+  rule_id: IDN-004
+  evidence_type: config
+  evidence_source:
+  - tfplan
   severity: critical
-
-- zero_trust_pillar: Network
-  domain: Segmentation
-  control_id: CCC-3-1-N-3
-  seHe_refs: ["8.2.2"]
-  hipaa_refs: ["164.312(b)"]
-  control_text: "Restrict SSH/RDP to administrative subnets or bastion."
-  rule_id: NET-ADMIN-ACCESS-002
-  rule_query: "network.ingress[ssh,rdp].allowed_cidrs ⊆ admin_cidrs"
+- zero_trust_pillar: Identity
+  control_id: CCC-2-2-P-1-11
+  seHe_refs:
+  - 7.3.4
+  - 7.3.5
+  hipaa_refs:
+  - 164.312(d) Person/Entity Authentication
+  ccc_refs:
+  - 2-2-P-1-11 / 2-2-T-1-4
+  control_text: MFA (Authentication Strength)
+  rule_id: IDN-005
   evidence_type: config
-  evidence_source: ["tfplan", "runtime"]
-  pass_criteria: "No SSH/RDP from internet; only from admin/bastion"
+  evidence_source:
+  - tfplan
+  severity: critical
+- zero_trust_pillar: Identity
+  control_id: CCC-2-2-T-1-2
+  seHe_refs:
+  - 6.3.1
+  - 6.3.3
+  hipaa_refs:
+  - 164.312(a)(2)(iv) Encryption/Decryption
+  ccc_refs:
+  - 2-2-T-1-2
+  control_text: Encryption + IAM Binding
+  rule_id: IDN-006
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  - checkov
+  severity: critical
+- zero_trust_pillar: Identity
+  control_id: CCC-2-2-P-1-10
+  seHe_refs:
+  - 7.3.1
+  - 7.3.2
+  hipaa_refs:
+  - 164.312(a)(2)(iii) Automatic Logoff
+  ccc_refs:
+  - 2-2-P-1-10 / 2-2-T-1-3
+  control_text: Session Management (Timeout, Lockout)
+  rule_id: IDN-007
+  evidence_type: runtime
+  evidence_source:
+  - runtime
+  severity: medium
+- zero_trust_pillar: Identity
+  control_id: CCC-2-2-T-1-3
+  seHe_refs:
+  - 7.3.1
+  - 7.3.2
+  hipaa_refs:
+  - 164.312(a)(2)(iii) Automatic Logoff
+  ccc_refs:
+  - 2-2-T-1-3
+  control_text: Session Policies (Re-authentication, Step-up MFA)
+  rule_id: IDN-008
+  evidence_type: runtime
+  evidence_source:
+  - runtime
+  severity: critical
+- zero_trust_pillar: Identity
+  control_id: CCC-2-2-T-1-5
+  seHe_refs:
+  - 7.3.1
+  - 8.3.2
+  hipaa_refs:
+  - 164.312(b) Audit Controls
+  ccc_refs:
+  - 2-2-T-1-5; 2-11-P-1-6
+  control_text: SIEM + Identity Logs
+  rule_id: IDN-009
+  evidence_type: runtime
+  evidence_source:
+  - runtime
+  severity: medium
+- zero_trust_pillar: Identity
+  control_id: CCC-2-2-P-1-6
+  seHe_refs:
+  - 6.3.2
+  - 6.3.3
+  hipaa_refs:
+  - 164.312(a)(2)(i) Unique User ID
+  ccc_refs:
+  - 2-2-P-1-6
+  control_text: Unique User Identification
+  rule_id: IDN-010
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Identity
+  control_id: CCC-2-2-P-1-9
+  seHe_refs:
+  - 7.3.2
+  hipaa_refs:
+  - 164.312(a)(2)(ii) Emergency Access
+  ccc_refs:
+  - 2-2-P-1-9
+  control_text: Emergency Access Procedures (Break Glass)
+  rule_id: IDN-011
+  evidence_type: config
+  evidence_source:
+  - tfplan
   severity: high
-
-- zero_trust_pillar: Data
-  domain: Encryption
-  control_id: CCC-5-1-D-1
-  seHe_refs: ["9.1.1"]
-  hipaa_refs: ["164.312(a)(2)(iv)"]
-  control_text: "Encrypt data at rest with managed keys."
-  rule_id: DATA-ENC-AT-REST-001
-  rule_query: "storage.buckets[*].encryption.enabled == true"
+- zero_trust_pillar: Identity
+  control_id: CCC-2-2-P-1-7
+  seHe_refs:
+  - 7.3.1
+  hipaa_refs:
+  - 164.308(a)(3) Workforce Security (Access Review)
+  ccc_refs:
+  - 2-2-P-1-7
+  control_text: Periodic Access Review
+  rule_id: IDN-012
   evidence_type: config
-  evidence_source: ["tfplan", "runtime"]
-  pass_criteria: "All storage/services use encryption at rest"
-  severity: critical
-
-- zero_trust_pillar: Workload
-  domain: Hardening
-  control_id: CCC-4-2-W-1
-  seHe_refs: ["8.4.1"]
-  hipaa_refs: ["164.308(a)(1)(ii)(D)"]
-  control_text: "Workloads meet CIS baseline; no critical CVEs."
-  rule_id: WRK-CIS-CVE-001
-  rule_query: "images[*].cis_level >= 1 AND images[*].critical_cves == 0"
-  evidence_type: scan
-  evidence_source: ["checkov", "runtime"]
-  pass_criteria: "All images pass CIS L1 and zero critical CVEs"
+  evidence_source:
+  - tfplan
   severity: high
-
----
+- zero_trust_pillar: Identity
+  control_id: CCC-2-11-P-1-6
+  seHe_refs:
+  - 8.3.2
+  hipaa_refs:
+  - 164.308(a)(1)(ii)(D) IS Activity Review
+  ccc_refs:
+  - 2-11-P-1-6
+  control_text: Identity Log Review / Activity Monitoring
+  rule_id: IDN-013
+  evidence_type: runtime
+  evidence_source:
+  - runtime
+  severity: medium
+- zero_trust_pillar: Devices
+  control_id: CCC-2-1-P-1-1
+  seHe_refs:
+  - 2-1 (Asset Mgmt)
+  hipaa_refs:
+  - 164.310(d)(2)(ii) Media Re-use; 164.310(c) Workstation Security
+  ccc_refs:
+  - 2-1-P-1-1
+  - 2-1-P-1-2
+  - 2-1-T-1-1
+  control_text: Device Inventory & Ownership
+  rule_id: DEV-014
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Devices
+  control_id: CCC-2-3-P-1-1
+  seHe_refs:
+  - 2-3 (Information Protection)
+  hipaa_refs:
+  - 164.308(a)(1)(ii)(D) Security Config Mgmt
+  ccc_refs:
+  - 2-3-P-1-1
+  - 2-3-P-1-3
+  - 2-3-P-1-7
+  control_text: Secure Configuration & Hardening
+  rule_id: DEV-015
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Devices
+  control_id: CCC-2-3-P-1-10
+  seHe_refs:
+  - 2-6 (Endpoint/MDM)
+  - 2-9 (Vulnerability Mgmt)
+  hipaa_refs:
+  - 164.308(a)(5)(ii)(B) Protection from Malicious Software
+  ccc_refs:
+  - 2-3-P-1-10
+  control_text: Endpoint Detection & Response (EDR)
+  rule_id: DEV-016
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Devices
+  control_id: CCC-2-2-P-1-2
+  seHe_refs:
+  - 2-2 (Access Control)
+  hipaa_refs:
+  - 164.312(a)(2)(iii) Automatic Logoff; 164.312(d) Authentication
+  ccc_refs:
+  - 2-2-P-1-2
+  - 2-2-P-1-4
+  - 2-2-T-1-3
+  control_text: Session Security (lockout/timeout)
+  rule_id: DEV-017
+  evidence_type: runtime
+  evidence_source:
+  - runtime
+  severity: medium
+- zero_trust_pillar: Devices
+  control_id: CCC-2-5-P-1-1
+  seHe_refs:
+  - 2-6 (Mobile Devices Security)
+  hipaa_refs:
+  - 164.310(d)(2)(i) Disposal; 164.310(d)(2)(ii) Re-use
+  ccc_refs:
+  - 2-5-P-1-1..4
+  - 2-5-T-1-1
+  control_text: Mobile Device Management (MDM)
+  rule_id: DEV-018
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Devices
+  control_id: CCC-2-17-P-3-1
+  seHe_refs:
+  - 2-14 (Storage Media Security)
+  hipaa_refs:
+  - 164.310(d)(2)(i) Disposal; 164.310(d)(2)(ii) Re-use
+  ccc_refs:
+  - 2-17-P-3-1..6
+  control_text: Removable Media Control
+  rule_id: DEV-019
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Devices
+  control_id: CCC-2-13-P-1-1
+  seHe_refs:
+  - 2-13 (Physical Security)
+  hipaa_refs:
+  - 164.310(b) Facility Access; 164.310(c) Workstation Security
+  ccc_refs:
+  - 2-13-P-1-1..3
+  control_text: Physical Device Security
+  rule_id: DEV-020
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Devices
+  control_id: CCC-2-9-P-1-1
+  seHe_refs:
+  - 2-9 (Vulnerability Mgmt)
+  hipaa_refs:
+  - 164.308(a)(8) Evaluation
+  ccc_refs:
+  - 2-9-P-1-1
+  - 2-9-T-1-1
+  control_text: Vulnerability & Patch Management
+  rule_id: DEV-021
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Devices
+  control_id: CCC-2-10-P-1-1
+  seHe_refs:
+  - 2-10 (Pen Testing)
+  hipaa_refs:
+  - 164.308(a)(8) Evaluation
+  ccc_refs:
+  - 2-10-P-1-1
+  control_text: Penetration Testing
+  rule_id: DEV-022
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Devices
+  control_id: CCC-2-6-P-1-1
+  seHe_refs:
+  - 2-3 (Info Protection)
+  - 2-6 (Data Protection)
+  hipaa_refs:
+  - 164.312(c)(1) Integrity; 164.312(e)(1) Transmission Security
+  ccc_refs:
+  - 2-6-P-1-1
+  - 2-6-P-1-5
+  - 2-6-T-1-2
+  control_text: Data Use & Export Control
+  rule_id: DEV-023
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Devices
+  control_id: CCC-2-7-P-1-1
+  seHe_refs:
+  - 2-7 (Cryptography)
+  - 2-15 (Key Mgmt)
+  hipaa_refs:
+  - 164.312(e)(1) Transmission Security; 164.312(a)(2)(iv) Encryption
+  ccc_refs:
+  - 2-7-P-1-1
+  - 2-7-P-1-2
+  - 2-7-T-1-1
+  - 2-7-T-1-2
+  - 2-15
+  control_text: Cryptography & Certificates
+  rule_id: DEV-024
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Devices
+  control_id: CCC-2-8-P-1-1
+  seHe_refs:
+  - 3-1 (BCM / Backup)
+  hipaa_refs:
+  - 164.308(a)(7)(ii)(A) Data Backup Plan
+  ccc_refs:
+  - 2-8-P-1-1
+  - 2-8-P-1-2
+  control_text: Backup & Recovery Security
+  rule_id: DEV-025
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Devices
+  control_id: CCC-2-3-P-1-5
+  seHe_refs:
+  - 2-3 (Information Protection)
+  hipaa_refs:
+  - 164.308(a)(1)(ii)(B) Risk Mgmt; 164.312(a)(1) Access Control
+  ccc_refs:
+  - 2-3-P-1-5
+  - 2-3-P-1-8
+  control_text: Isolation of Security Functions
+  rule_id: DEV-026
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Networks
+  control_id: CCC-2-4-P-1-1
+  seHe_refs:
+  - 2-5 (Network Protection)
+  hipaa_refs:
+  - 164.312(e)(1) Transmission Security; 164.308(a)(1)(ii)(D) Security Mgmt Process
+  ccc_refs:
+  - 2-4-P-1-1
+  - 2-4-P-1-2
+  control_text: Network Segmentation & Isolation
+  rule_id: NET-027
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Networks
+  control_id: CCC-2-4-P-1-4
+  seHe_refs:
+  - 2-5 (Network Protection); 2-9 (Threat Mgmt)
+  hipaa_refs:
+  - 164.308(a)(1)(ii)(B) Risk Mgmt; 164.308(a)(8) Evaluation
+  ccc_refs:
+  - 2-4-P-1-4
+  control_text: DDoS & Traffic Anomaly Protection
+  rule_id: NET-028
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Networks
+  control_id: CCC-2-4-P-1-3
+  seHe_refs:
+  - 2-2 (Access Control); 2-5 (Network Protection)
+  hipaa_refs:
+  - 164.312(a)(1) Access Control; 164.312(d) Authentication
+  ccc_refs:
+  - 2-2 (IAM) + 2-4-P-1-3
+  control_text: Network Access Control (NAC)
+  rule_id: NET-029
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: high
+- zero_trust_pillar: Networks
+  control_id: CCC-2-2-P-1-10
+  seHe_refs:
+  - 2-5 (Network Protection)
+  hipaa_refs:
+  - 164.312(e)(1) Transmission Security; 164.310(b) Facility Access (remote)
+  ccc_refs:
+  - 2-2-P-1-10
+  - 2-4-P-1-5
+  control_text: Secure Remote Access / VPN
+  rule_id: NET-030
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: high
+- zero_trust_pillar: Networks
+  control_id: CCC-2-7-T-1-2
+  seHe_refs:
+  - 2-7 (Cryptography)
+  hipaa_refs:
+  - 164.312(e)(1) Transmission Security
+  ccc_refs:
+  - 2-7 (Cryptography); 2-7-T-1-2
+  control_text: Traffic Encryption (TLS/IPSec)
+  rule_id: NET-031
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  - checkov
+  severity: critical
+- zero_trust_pillar: Networks
+  control_id: CCC-2-4-P-1-6
+  seHe_refs:
+  - 2-5 (Network Protection)
+  hipaa_refs:
+  - 164.308(a)(5)(ii)(B) Protection from Malicious Software; 164.312(c)(1) Integrity
+  ccc_refs:
+  - 2-4-P-1-6
+  - 2-4-P-1-7
+  control_text: Firewall & IDS/IPS Controls
+  rule_id: NET-032
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Networks
+  control_id: CCC-2-11-P-1-6
+  seHe_refs:
+  - 7.3.1
+  - 8.3.2 (Logging & Monitoring)
+  hipaa_refs:
+  - 164.312(b) Audit Controls; 164.308(a)(1)(ii)(D) Activity Review
+  ccc_refs:
+  - 2-11 (Event Logs & Monitoring); 2-11-P-1-6
+  control_text: Network Activity Monitoring & Logging
+  rule_id: NET-033
+  evidence_type: runtime
+  evidence_source:
+  - runtime
+  severity: medium
+- zero_trust_pillar: Networks
+  control_id: CCC-2-10-P-1-1
+  seHe_refs:
+  - 2-10 (Pen Testing)
+  hipaa_refs:
+  - 164.308(a)(8) Evaluation (Technical Testing)
+  ccc_refs:
+  - 2-10-P-1-1 (Pen Testing)
+  control_text: Periodic Network Security Testing
+  rule_id: NET-034
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Networks
+  control_id: CCC-2-3-P-1-5
+  seHe_refs:
+  - 2-3 (Info Protection)
+  - 2-5 (Network Protection)
+  hipaa_refs:
+  - 164.308(a)(1)(ii)(B) Risk Mgmt; 164.312(a)(1) Access Control
+  ccc_refs:
+  - 2-3-P-1-5
+  - 2-4-P-1-2
+  control_text: Segregation of Security & Mgmt Planes
+  rule_id: NET-035
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Applications and Workloads
+  control_id: CCC-2-1 (Asset Mgmt)
+  seHe_refs:
+  - 6.4.1
+  - 6.4.2
+  hipaa_refs:
+  - 164.308(a)(1)(ii)(A) Risk Analysis
+  ccc_refs:
+  - 2-1 (Asset Mgmt)
+  control_text: Application Inventory & Ownership
+  rule_id: APP-036
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Applications and Workloads
+  control_id: CCC-2-16-P-1-1
+  seHe_refs:
+  - 6.4.3
+  - 6.4.4
+  hipaa_refs:
+  - 164.308(a)(1)(ii)(D) Information System Activity Review
+  ccc_refs:
+  - 2-16 (Application Security); 2-16-P-1-1..6
+  control_text: Secure Software Development Lifecycle (SSDLC)
+  rule_id: APP-037
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Applications and Workloads
+  control_id: CCC-2-16-P-1-3
+  seHe_refs:
+  - 6.4.4
+  hipaa_refs:
+  - 164.308(a)(8) Evaluation
+  ccc_refs:
+  - 2-16-P-1-3
+  - 2-16-P-1-4
+  control_text: Code Review & Static/Dynamic Analysis
+  rule_id: APP-038
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Applications and Workloads
+  control_id: CCC-2-9-P-1-1
+  seHe_refs:
+  - 2-9 (Vulnerability Mgmt)
+  hipaa_refs:
+  - 164.308(a)(8) Evaluation
+  ccc_refs:
+  - 2-9 (Vulnerability Mgmt); 2-9-P-1-1
+  control_text: Application Vulnerability Scanning
+  rule_id: APP-039
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Applications and Workloads
+  control_id: CCC-2-10-P-1-1
+  seHe_refs:
+  - 2-10 (Pen Testing)
+  hipaa_refs:
+  - 164.308(a)(8) Evaluation
+  ccc_refs:
+  - 2-10 (Pen Testing); 2-10-P-1-1
+  control_text: Application Penetration Testing
+  rule_id: APP-040
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Applications and Workloads
+  control_id: CCC-2-16-P-1-5
+  seHe_refs:
+  - 6.4.5
+  - 7.3.4
+  hipaa_refs:
+  - 164.312(c)(1) Integrity; 164.312(e)(1) Transmission Security
+  ccc_refs:
+  - 2-16-P-1-5
+  control_text: Runtime Application Protection (RASP/WAF)
+  rule_id: APP-041
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Applications and Workloads
+  control_id: CCC-2-16-P-1-2
+  seHe_refs:
+  - 6.4.6
+  hipaa_refs:
+  - 164.312(a)(2)(iv) Encryption/Decryption
+  ccc_refs:
+  - 2-15 (Key Mgmt); 2-16-P-1-2
+  control_text: Secrets & API Key Management
+  rule_id: APP-042
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Applications and Workloads
+  control_id: CCC-2-16-P-1-6
+  seHe_refs:
+  - 6.4.7
+  - 7.3.4
+  hipaa_refs:
+  - 164.308(a)(1)(ii)(B) Risk Management
+  ccc_refs:
+  - 2-16-P-1-6; 2-3-P-1-7
+  control_text: Container & Cloud Workload Hardening
+  rule_id: APP-043
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Applications and Workloads
+  control_id: CCC-2-3-P-1-5
+  seHe_refs:
+  - 6.4.7
+  hipaa_refs:
+  - 164.312(a)(1) Access Control
+  ccc_refs:
+  - 2-3-P-1-5
+  - 2-3-P-1-8
+  control_text: Workload Isolation & Segregation
+  rule_id: APP-044
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Applications and Workloads
+  control_id: CCC-2-11-P-1-6
+  seHe_refs:
+  - 7.3.1
+  - 8.3.2
+  hipaa_refs:
+  - 164.312(b) Audit Controls
+  ccc_refs:
+  - 2-11 (Event Logs & Monitoring); 2-11-P-1-6
+  control_text: Logging & Monitoring of Applications
+  rule_id: APP-045
+  evidence_type: runtime
+  evidence_source:
+  - runtime
+  severity: medium
+- zero_trust_pillar: Cross-Cutting Capabilities
+  control_id: CCC-2-11-P-1-6
+  seHe_refs:
+  - 7.3.1
+  - 8.3.2
+  hipaa_refs:
+  - 164.312(b) Audit Controls
+  ccc_refs:
+  - 2-11 (Event Logs & Monitoring); 2-11-P-1-6
+  control_text: Centralized Logging & SIEM
+  rule_id: CCC-046
+  evidence_type: runtime
+  evidence_source:
+  - runtime
+  severity: medium
+- zero_trust_pillar: Cross-Cutting Capabilities
+  control_id: CCC-2-12-P-1-4
+  seHe_refs:
+  - 2-12 (Threat Intelligence)
+  hipaa_refs:
+  - 164.308(a)(6)(ii) Response and Reporting
+  ccc_refs:
+  - 2-12 (Incident & Threat Mgmt); 2-12-P-1-4
+  control_text: Threat Intelligence Integration
+  rule_id: CCC-047
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Cross-Cutting Capabilities
+  control_id: CCC-2-12-P-1-1
+  seHe_refs:
+  - 2-12 (Incident Mgmt)
+  hipaa_refs:
+  - 164.308(a)(6)(ii) Response and Reporting
+  ccc_refs:
+  - 2-12 (Incident Mgmt); 2-12-P-1-1..3
+  control_text: Incident Detection & Response
+  rule_id: CCC-048
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Cross-Cutting Capabilities
+  control_id: CCC-2-3-P-1-7
+  seHe_refs:
+  - 6.3.3
+  - 6.4.3
+  hipaa_refs:
+  - 164.312(c)(1) Integrity; 164.308(a)(1)(ii)(D) IS Activity Review
+  ccc_refs:
+  - 2-3-P-1-7; 2-16-P-1-1
+  control_text: Automated Policy Enforcement (Policy-as-Code)
+  rule_id: CCC-049
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Cross-Cutting Capabilities
+  control_id: CCC-2-9 (Vulnerability Mgmt); 2-11 (Monitoring)
+  seHe_refs:
+  - 7.3.1
+  - 8.3.2
+  hipaa_refs:
+  - 164.308(a)(8) Evaluation
+  ccc_refs:
+  - 2-9 (Vulnerability Mgmt); 2-11 (Monitoring)
+  control_text: Continuous Compliance Monitoring
+  rule_id: CCC-050
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Cross-Cutting Capabilities
+  control_id: CCC-2-15 (Key Management)
+  seHe_refs:
+  - 2-15 (Key Management)
+  hipaa_refs:
+  - 164.312(a)(2)(iv) Encryption/Decryption
+  ccc_refs:
+  - 2-15 (Key Management)
+  control_text: Cryptographic Key Management
+  rule_id: CCC-051
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Cross-Cutting Capabilities
+  control_id: CCC-2-8 (Backup & Recovery Mgmt)
+  seHe_refs:
+  - 3-1 (Business Continuity)
+  hipaa_refs:
+  - 164.308(a)(7)(ii)(A) Data Backup Plan; 164.308(a)(7)(ii)(B) Disaster Recovery
+  ccc_refs:
+  - 2-8 (Backup & Recovery Mgmt)
+  control_text: Backup & Recovery (Resilience)
+  rule_id: CCC-052
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Cross-Cutting Capabilities
+  control_id: CCC-2-3-P-1-3
+  seHe_refs:
+  - 6.3.3
+  - 6.4.4
+  hipaa_refs:
+  - 164.308(a)(1)(ii)(D) IS Activity Review
+  ccc_refs:
+  - 2-3 (System Protection); 2-3-P-1-3
+  control_text: Configuration & Change Management
+  rule_id: CCC-053
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Cross-Cutting Capabilities
+  control_id: CCC-2-16-P-1-1
+  seHe_refs:
+  - 6.4.3
+  hipaa_refs:
+  - 164.308(a)(5)(ii)(B) Protection from Malicious Software
+  ccc_refs:
+  - 2-16-P-1-1; 2-3-P-1-7
+  control_text: Security Awareness for Developers/Users (Technical Focus)
+  rule_id: CCC-054
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
+- zero_trust_pillar: Cross-Cutting Capabilities
+  control_id: CCC-2-12-P-1-5
+  seHe_refs:
+  - 7.3.1
+  - 7.3.2
+  hipaa_refs:
+  - 164.308(a)(8) Evaluation
+  ccc_refs:
+  - 2-12-P-1-5
+  control_text: Metrics & Reporting Automation
+  rule_id: CCC-055
+  evidence_type: config
+  evidence_source:
+  - tfplan
+  severity: medium
