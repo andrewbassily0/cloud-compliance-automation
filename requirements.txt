@@ -1,0 +1,20 @@
+# ZT Saudi Security Controls - Python Dependencies
+
+# Core Dependencies
+pyyaml>=6.0
+flask>=3.0.0
+flask-cors>=6.0.0
+
+# Optional: For Cloud API Evidence Collection
+# boto3>=1.34.0  # AWS
+# azure-identity>=1.15.0  # Azure
+# google-cloud-iam>=2.14.0  # GCP
+
+# Optional: For Alerting
+# requests>=2.31.0  # Slack webhooks
+# smtplib (built-in)  # Email
+
+# Development Dependencies (Optional)
+# pytest>=8.0.0
+# black>=24.0.0
+# flake8>=7.0.0
