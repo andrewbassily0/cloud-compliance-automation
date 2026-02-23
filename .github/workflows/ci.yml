@@ -11,13 +11,15 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
 
     steps:
+      # ── Checkout ────────────────────────────────────────────────────────────
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Go (for conftest via go install)
+      # ── Tool Setup ──────────────────────────────────────────────────────────
+      - name: Setup Go (for conftest)
         uses: actions/setup-go@v5
         with:
           go-version: '1.22.x'
@@ -28,17 +30,14 @@ jobs:
       - name: Install OPA + Conftest + Checkov (pinned)
         run: |
           set -euo pipefail
-
           # OPA
           curl -sL -o opa https://openpolicyagent.org/downloads/latest/opa_linux_amd64
           chmod +x opa && sudo mv opa /usr/local/bin/opa
           opa version
-
           # Conftest (via Go, pinned)
           echo "$HOME/go/bin" >> "$GITHUB_PATH"
           go install github.com/open-policy-agent/conftest@v0.55.0
           conftest --version
-
           # Checkov (IaC static analysis)
           python3 -m pip install --upgrade pip pipx
           pipx ensurepath
@@ -47,7 +46,7 @@ jobs:
       - name: Ensure evidence dir
         run: mkdir -p evidence
 
-      # ---------- Terraform ----------
+      # ── Terraform ───────────────────────────────────────────────────────────
       - name: Terraform fmt (if any .tf files)
         run: |
           if git ls-files '*.tf' | grep -q .; then
@@ -91,15 +90,96 @@ jobs:
             echo "No Terraform files found, skipping Checkov."
           fi
 
-      # ---------- OPA / Rego ----------
-      - name: OPA fmt check (if any .rego)
+      # ── OPA Format Check ─────────────────────────────────────────────────────
+      - name: OPA fmt check
         run: |
           PATHS=""
-          [ -d "policies/rego" ] && PATHS="$PATHS policies/rego"
-          [ -d "tests" ] && PATHS="$PATHS tests"
-
+          [ -d "policies/rego_policies" ] && PATHS="$PATHS policies/rego_policies"
+          [ -d "tests" ]                  && PATHS="$PATHS tests"
           if [ -n "$PATHS" ] && git ls-files '*.rego' | grep -q .; then
             opa fmt --fail $PATHS
           else
-            echo "No .rego files or directories (policies/rego, tests) found. Skipping OPA fmt."
+            echo "No .rego files found. Skipping OPA fmt."
           fi
+
+      # ── Rego Unit Tests ──────────────────────────────────────────────────────
+      - name: Run HIPAA Rego unit tests
+        run: |
+          if [ -d "policies/rego_policies/hipaa" ] && [ -d "tests/hipaa" ]; then
+            echo "Running HIPAA unit tests..."
+            opa test policies/rego_policies/hipaa/ tests/hipaa/ -v
+          else
+            echo "HIPAA policy or test directory not found. Skipping."
+          fi
+
+      - name: Run SeHE Rego unit tests
+        run: |
+          if [ -d "policies/rego_policies/sehe" ] && [ -d "tests/sehe" ]; then
+            echo "Running SeHE unit tests..."
+            opa test policies/rego_policies/sehe/ tests/sehe/ -v
+          else
+            echo "SeHE policy or test directory not found. Skipping."
+          fi
+
+      - name: Run CCC Rego unit tests
+        run: |
+          if [ -d "policies/rego_policies/ccc" ] && [ -d "tests/ccc" ]; then
+            echo "Running CCC unit tests..."
+            opa test policies/rego_policies/ccc/ tests/ccc/ -v
+          else
+            echo "CCC policy or test directory not found. Skipping."
+          fi
+
+      # ── Normalise Evidence ───────────────────────────────────────────────────
+      - name: Normalise evidence to Rego input schema
+        run: |
+          if [ -f "evidence/compliance_input.json" ] && [ -f "collectors/normalise_evidence.py" ]; then
+            echo "Normalising evidence..."
+            python3 collectors/normalise_evidence.py \
+              evidence/compliance_input.json \
+              evidence/normalised_input.json
+          else
+            echo "No raw evidence found. Creating empty normalised input..."
+            echo '{"schema_version":"1.0","access_logs":[],"audit_logs":[],"iam_accounts":[],"encryption_configs":[],"http_requests":[],"cloud_assets":[],"firewall_rules":[],"encryption_keys":[],"backup_configs":[],"vulnerability_scans":[],"log_configs":[],"siem_config":[],"api_endpoints":[],"mobile_devices":[],"system_configs":[],"security_incidents":[],"notifications":[],"access_events":[],"roles":{},"consent_records":[],"breach_events":[],"access_requests":[],"ephi_access_events":[],"api_requests":[],"notification_records":[]}' \
+              > evidence/normalised_input.json
+          fi
+
+      # ── Conftest Evaluation ──────────────────────────────────────────────────
+      - name: Evaluate HIPAA policies with Conftest
+        run: |
+          if [ -f "evidence/normalised_input.json" ] && [ -d "policies/rego_policies/hipaa" ]; then
+            echo "Evaluating HIPAA policies..."
+            conftest test evidence/normalised_input.json \
+              --policy policies/rego_policies/hipaa \
+              --output json > evidence/hipaa_results.json || true
+            echo "HIPAA evaluation complete."
+          fi
+
+      - name: Evaluate SeHE policies with Conftest
+        run: |
+          if [ -f "evidence/normalised_input.json" ] && [ -d "policies/rego_policies/sehe" ]; then
+            echo "Evaluating SeHE policies..."
+            conftest test evidence/normalised_input.json \
+              --policy policies/rego_policies/sehe \
+              --output json > evidence/sehe_results.json || true
+            echo "SeHE evaluation complete."
+          fi
+
+      - name: Evaluate CCC policies with Conftest
+        run: |
+          if [ -f "evidence/normalised_input.json" ] && [ -d "policies/rego_policies/ccc" ]; then
+            echo "Evaluating CCC policies..."
+            conftest test evidence/normalised_input.json \
+              --policy policies/rego_policies/ccc \
+              --output json > evidence/ccc_results.json || true
+            echo "CCC evaluation complete."
+          fi
+
+      # ── Upload Evidence Artifacts ────────────────────────────────────────────
+      - name: Upload evidence artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compliance-evidence-${{ github.run_id }}
+          path: evidence/
+          retention-days: 30
