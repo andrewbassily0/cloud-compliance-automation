@@ -1,0 +1,754 @@
+policy_catalog:
+  version: '1.0'
+  generated: '2026-02-22'
+  scope:
+  - HIPAA Technical Safeguards (45 CFR §164.312)
+  - SeHE Technical Policies
+  - CCC Cybersecurity Defense – Domain 2
+  summary:
+    total_controls: 84
+    by_framework:
+      HIPAA: 14
+      SeHE: 24
+      CCC: 46
+    by_enforcement_mode:
+      Runtime: 43
+      IaC: 32
+      Both: 9
+  controls:
+  - id: TC-01
+    framework: HIPAA
+    policy_reference: §164.312(a)(1) – Access Control
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Access Logs / Audit Trails
+    rego_package: hipaa.access_control
+    policy_logic: "violation if {\n  event := input.access_logs[_]\n  event.resource.contains_ephi == true\n  not event.user.id\n\
+      }"
+  - id: TC-02
+    framework: HIPAA
+    policy_reference: §164.312(a)(2)(ii) – Emergency Access Procedure
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: System Configuration
+    rego_package: hipaa.access_control
+    policy_logic: "violation if {\n  config := input.system_configs[_]\n  config.features.emergency_access == true\n  not\
+      \ input.documents.emergency_access_procedure\n}"
+  - id: TC-03
+    framework: HIPAA
+    policy_reference: §164.312(a)(2)(iii) – Automatic Logoff
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Session Logs
+    rego_package: hipaa.access_control
+    policy_logic: "default timeout := 30\nviolation if {\n  session := input.active_sessions[_]\n  session.accessing_ephi\
+      \ == true\n  session.idle_minutes > timeout\n}"
+  - id: TC-04
+    framework: HIPAA
+    policy_reference: §164.312(a)(2)(iv) – Encryption and Decryption
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Cloud Provider Config
+    rego_package: hipaa.access_control
+    policy_logic: "violation if {\n  r := input.storage_resources[_]\n  r.contains_ephi == true\n  r.properties.encryption.enabled\
+      \ == false\n}"
+  - id: TC-05
+    framework: HIPAA
+    policy_reference: §164.312(b) – Audit Controls (Logging Enabled)
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Cloud Provider Config / OS Config
+    rego_package: hipaa.audit_controls
+    policy_logic: "violation if {\n  system := input.systems[_]\n  system.contains_ephi == true\n  system.config.audit_logging.enabled\
+      \ == false\n}"
+  - id: TC-06
+    framework: HIPAA
+    policy_reference: §164.312(b) – Audit Controls (ePHI Actions Logged)
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Application Logs / DB Logs
+    rego_package: hipaa.audit_controls
+    policy_logic: "violation if {\n  action := input.ephi_actions[_]\n  not logged_action[action.id]\n}\nlogged_action[id]\
+      \ { id := input.audit_logs[_].action_id }"
+  - id: TC-07
+    framework: HIPAA
+    policy_reference: §164.312(b) – Audit Controls (Admin Actions Logged)
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Audit Trails / CloudTrail
+    rego_package: hipaa.audit_controls
+    policy_logic: "violation if {\n  action := input.actions[_]\n  action.user.is_admin == true\n  not logged_action[action.id]\n\
+      }\nlogged_action[id] { id := input.audit_logs[_].action_id }"
+  - id: TC-08
+    framework: HIPAA
+    policy_reference: §164.312(b) – Audit Controls (Record Access Logged)
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Application Logs / DB Logs
+    rego_package: hipaa.audit_controls
+    policy_logic: "violation if {\n  access := input.record_access_events[_]\n  not logged_access[access.id]\n}\nlogged_access[id]\
+      \ { id := input.audit_logs[_].access_event_id }"
+  - id: TC-09
+    framework: HIPAA
+    policy_reference: §164.312(c)(1) – Integrity
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Data Integrity Monitoring Tools
+    rego_package: hipaa.integrity
+    policy_logic: "violation if {\n  record := input.ephi_records[_]\n  crypto.md5(record.data) != record.stored_hash\n  not\
+      \ authorized_change[record.id]\n}"
+  - id: TC-10
+    framework: HIPAA
+    policy_reference: §164.312(c)(2) – Mechanism to Authenticate ePHI
+    enforceable: true
+    enforcement_mode: Both
+    evidence_type: Application Logic / Runtime Logs
+    rego_package: hipaa.integrity
+    policy_logic: "violation if {\n  tx := input.transmissions[_]\n  tx.source.type == \"external\"\n  tx.validation.performed\
+      \ == false\n}"
+  - id: TC-11
+    framework: HIPAA
+    policy_reference: §164.312(d) – Person or Entity Authentication
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Access Logs / API Gateway Logs
+    rego_package: hipaa.authentication
+    policy_logic: "violation if {\n  req := input.http_requests[_]\n  req.resource.contains_ephi == true\n  req.session.authenticated\
+      \ == false\n}"
+  - id: TC-12
+    framework: HIPAA
+    policy_reference: §164.312(e)(1) – Transmission Security
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: VPC Flow Logs / Network Traffic Analysis
+    rego_package: hipaa.transmission_security
+    policy_logic: "insecure := {\"http\", \"ftp\", \"telnet\"}\nviolation if {\n  flow := input.network_flows[_]\n  flow.data.contains_ephi\
+      \ == true\n  insecure[lower(flow.protocol)]\n}"
+  - id: TC-13
+    framework: HIPAA
+    policy_reference: §164.312(e)(2)(i) – Integrity Controls
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Network Traffic Analysis
+    rego_package: hipaa.transmission_security
+    policy_logic: "violation if {\n  flow := input.network_flows[_]\n  flow.data.contains_ephi == true\n  not flow.protocol.provides_integrity\n\
+      }"
+  - id: TC-14
+    framework: HIPAA
+    policy_reference: §164.312(e)(2)(ii) – Encryption
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: VPC Flow Logs / Network Traffic Analysis
+    rego_package: hipaa.transmission_security
+    policy_logic: "violation if {\n  flow := input.network_flows[_]\n  flow.data.contains_ephi == true\n  flow.encryption.enabled\
+      \ == false\n}"
+  - id: SC-01
+    framework: SeHE
+    policy_reference: Information Security Policy – §4.3
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Cloud Provider Config / System Config
+    rego_package: sehe.information_security
+    policy_logic: "violation if {\n  system := input.systems[_]\n  system.is_hie_system == true\n  not system.config.access_control\n\
+      }"
+  - id: SC-02
+    framework: SeHE
+    policy_reference: Information Security Policy – §4.3
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Session Logs / App Config
+    rego_package: sehe.information_security
+    policy_logic: "default timeout := 30\nviolation if {\n  session := input.active_sessions[_]\n  session.idle_minutes >\
+      \ timeout\n}"
+  - id: SC-03
+    framework: SeHE
+    policy_reference: Information Security Policy – §4.3
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Cloud Provider Config / OS Config
+    rego_package: sehe.information_security
+    policy_logic: "violation if {\n  system := input.systems[_]\n  system.is_hie_system == true\n  system.config.audit_logging.enabled\
+      \ == false\n}"
+  - id: SC-04
+    framework: SeHE
+    policy_reference: Information Security Policy – §4.3
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Audit Logs / Application Logs
+    rego_package: sehe.information_security
+    policy_logic: "violation if {\n  event := input.events[_]\n  event.type == \"emergency_access\"\n  not event.audited\n\
+      }"
+  - id: SC-05
+    framework: SeHE
+    policy_reference: Information Security Policy – §4.3
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Storage Config / DB Config
+    rego_package: sehe.information_security
+    policy_logic: "violation if {\n  r := input.resources[_]\n  r.contains_phi == true\n  not r.config.integrity_protection.enabled\n\
+      }"
+  - id: SC-06
+    framework: SeHE
+    policy_reference: Information Security Policy – §4.3
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Network Traffic Analysis
+    rego_package: sehe.information_security
+    policy_logic: "violation if {\n  flow := input.network_flows[_]\n  flow.data.contains_phi == true\n  flow.encryption.enabled\
+      \ == false\n}"
+  - id: SC-07
+    framework: SeHE
+    policy_reference: Information Security Policy – §4.3
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Cloud Provider Config / Network Config
+    rego_package: sehe.information_security
+    policy_logic: "violation if {\n  system := input.systems[_]\n  system.is_hie_system == true\n  not system.config.intrusion_detection.enabled\n\
+      }"
+  - id: SC-08
+    framework: SeHE
+    policy_reference: Authentication Policy – §7.3
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Audit Logs
+    rego_package: sehe.authentication
+    policy_logic: "violation if {\n  event := input.access_events[_]\n  event.type == \"emergency_access\"\n  not event.logged\n\
+      }"
+  - id: SC-09
+    framework: SeHE
+    policy_reference: Authentication Policy – §7.3
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Session Logs
+    rego_package: sehe.authentication
+    policy_logic: "violation if {\n  session := input.active_sessions[_]\n  session.idle_minutes > 30\n}"
+  - id: SC-10
+    framework: SeHE
+    policy_reference: Authentication Policy – §7.3
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Network Traffic Analysis / Connection Logs
+    rego_package: sehe.authentication
+    policy_logic: "violation if {\n  conn := input.connections[_]\n  conn.source.is_hie_node == true\n  conn.destination.is_hie_node\
+      \ == true\n  conn.tls.enforced == false\n}"
+  - id: SC-11
+    framework: SeHE
+    policy_reference: Authentication Policy – §7.3
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Authentication Logs / IdP Logs
+    rego_package: sehe.authentication
+    policy_logic: "violation if {\n  auth := input.auth_logs[_]\n  auth.type == \"remote_login\"\n  auth.success == true\n\
+      \  auth.mfa_verified == false\n}"
+  - id: SC-12
+    framework: SeHE
+    policy_reference: Authentication Policy – §7.3
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Access Logs
+    rego_package: sehe.authentication
+    policy_logic: "violation if {\n  event := input.access_logs[_]\n  event.resource.contains_phi == true\n  not (event.user.id;\
+      \ event.system.id)\n}"
+  - id: SC-13
+    framework: SeHE
+    policy_reference: Authentication Policy – §7.3
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Authentication Logs
+    rego_package: sehe.authentication
+    policy_logic: "violation if {\n  auth := input.auth_logs[_]\n  auth.success == true\n  cred := input.credentials[auth.credential_id]\n\
+      \  cred.status in {\"revoked\", \"expired\"}\n}"
+  - id: SC-14
+    framework: SeHE
+    policy_reference: Audit Policy – §9.3
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: System Configuration
+    rego_package: sehe.audit
+    policy_logic: "violation if {\n  system := input.systems[_]\n  system.is_hie_system == true\n  system.config.audit.format\
+      \ != \"ATNA\"\n}"
+  - id: SC-15
+    framework: SeHE
+    policy_reference: Audit Policy – §9.3
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Audit Logs
+    rego_package: sehe.audit
+    policy_logic: "violation if {\n  event := input.events[_]\n  event.type in {\"login\", \"logoff\"}\n  not event.logged\n\
+      }"
+  - id: SC-16
+    framework: SeHE
+    policy_reference: Audit Policy – §9.3
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Log Management System
+    rego_package: sehe.audit
+    policy_logic: "violation if {\n  system := input.systems[_]\n  days := (time.now_ns() - system.config.audit.last_review_ts)\
+      \ / 86400000000000\n  days > 90\n}"
+  - id: SC-17
+    framework: SeHE
+    policy_reference: Audit Policy – §9.3
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Audit Logs
+    rego_package: sehe.audit
+    policy_logic: "violation if {\n  log := input.audit_logs[_]\n  log.event.type == \"break_glass_access\"\n  not log.flags.emergency_review\n\
+      }"
+  - id: SC-18
+    framework: SeHE
+    policy_reference: Identity Management Policy – §6.3
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: HR System / Identity Provider
+    rego_package: sehe.identity_management
+    policy_logic: "violation if {\n  user := input.users[_]\n  user.employment_status == \"terminated\"\n  user.account_status\
+      \ == \"active\"\n}"
+  - id: SC-19
+    framework: SeHE
+    policy_reference: Identity Management Policy – §6.3
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: HR System / Identity Provider
+    rego_package: sehe.identity_management
+    policy_logic: "violation if {\n  user := input.users[_]\n  user.role_changed == true\n  user.access_rights_updated ==\
+      \ false\n}"
+  - id: SC-20
+    framework: SeHE
+    policy_reference: Consent and Access Control Policy – §8.3
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Access Control System / API Gateway
+    rego_package: sehe.consent_access_control
+    policy_logic: "violation if {\n  req := input.access_requests[_]\n  role := input.roles[req.user.role_id]\n  not req.resource\
+      \ in role.allowed_resources\n}"
+  - id: SC-21
+    framework: SeHE
+    policy_reference: Consent and Access Control Policy – §8.3
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Data Classification Scanners
+    rego_package: sehe.consent_access_control
+    policy_logic: "violation if {\n  record := input.phi_records[_]\n  record.is_sensitive == true\n  not record.metadata.sensitivity_label\n\
+      }"
+  - id: SC-22
+    framework: SeHE
+    policy_reference: Consent and Access Control Policy – §8.3
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Access Logs / Consent Registry
+    rego_package: sehe.consent_access_control
+    policy_logic: "violation if {\n  access := input.access_events[_]\n  patient := input.patients[access.patient_id]\n  patient.consent_status\
+      \ == \"opt_out\"\n  access.context != \"emergency\"\n}"
+  - id: SC-23
+    framework: SeHE
+    policy_reference: Breach Notification Policy – §10.3
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: SIEM / Anomaly Detection System
+    rego_package: sehe.breach_notification
+    policy_logic: "violation if {\n  event := input.access_events[_]\n  event.is_suspicious == true\n  not alert_generated[event.id]\n\
+      }\nalert_generated[id] { id := input.alerts[_].source_event_id }"
+  - id: SC-24
+    framework: SeHE
+    policy_reference: Breach Notification Policy – §10.3
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Ticketing System / Email Logs
+    rego_package: sehe.breach_notification
+    policy_logic: "violation if {\n  event := input.reportable_events[_]\n  days := (event.notification_ts - event.discovery_ts)\
+      \ / 86400000000000\n  days > 2\n}"
+  - id: CCC-01
+    framework: CCC
+    policy_reference: 2-1 Asset Management
+    enforceable: true
+    enforcement_mode: Both
+    evidence_type: CMDB / Cloud Provider APIs
+    rego_package: ccc.asset_management
+    policy_logic: "violation if {\n  asset := input.discovered_assets[_]\n  not input.cmdb.assets[asset.id]\n}"
+  - id: CCC-02
+    framework: CCC
+    policy_reference: 2-1 Asset Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: CMDB
+    rego_package: ccc.asset_management
+    policy_logic: "violation if {\n  asset := input.cmdb.assets[_]\n  not asset.owner\n}"
+  - id: CCC-03
+    framework: CCC
+    policy_reference: 2-2 Identity and Access Management
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Audit Logs
+    rego_package: ccc.iam
+    policy_logic: "shared := {\"admin\",\"root\",\"guest\",\"shared\"}\nviolation if {\n  log := input.audit_logs[_]\n  startswith(log.user,\
+      \ shared[_])\n}"
+  - id: CCC-04
+    framework: CCC
+    policy_reference: 2-2 Identity and Access Management
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Authentication Logs / IdP Logs
+    rego_package: ccc.iam
+    policy_logic: "violation if {\n  auth := input.auth_logs[_]\n  auth.success == true\n  auth.user.is_privileged == true\n\
+      \  auth.mfa_verified == false\n}"
+  - id: CCC-05
+    framework: CCC
+    policy_reference: 2-2 Identity and Access Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Cloud Provider IAM Config
+    rego_package: ccc.iam
+    policy_logic: "violation if {\n  policy := input.iam_policies[_]\n  stmt := policy.statements[_]\n  stmt.effect == \"\
+      Allow\"\n  stmt.action == \"*\"\n}"
+  - id: CCC-06
+    framework: CCC
+    policy_reference: 2-2 Identity and Access Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: App / System Config
+    rego_package: ccc.iam
+    policy_logic: "violation if {\n  cfg := input.session_configs[_]\n  not cfg.timeout_minutes\n}"
+  - id: CCC-07
+    framework: CCC
+    policy_reference: 2-2 Identity and Access Management
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Authentication Logs
+    rego_package: ccc.iam
+    policy_logic: "default threshold := 5\nviolation if {\n  attempts := [l | l := input.auth_logs[_]; l.success == false;\
+      \ l.user == user]\n  count(attempts) > threshold\n  not input.blocks[user]\n}"
+  - id: CCC-08
+    framework: CCC
+    policy_reference: 2-2 Identity and Access Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Network Security Group / Firewall Rules
+    rego_package: ccc.iam
+    policy_logic: "violation if {\n  rule := input.firewall_rules[_]\n  rule.destination.is_management_console == true\n \
+      \ rule.source.cidr == \"0.0.0.0/0\"\n}"
+  - id: CCC-09
+    framework: CCC
+    policy_reference: 2-3 Information System Protection
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Cloud Provider Config / Deployment Scripts
+    rego_package: ccc.system_protection
+    policy_logic: "approved := {img | img := input.baseline_images[_]}\nviolation if {\n  instance := input.instances[_]\n\
+      \  not approved[instance.image_id]\n}"
+  - id: CCC-10
+    framework: CCC
+    policy_reference: 2-3 Information System Protection
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Vulnerability Scanners / Agent State Reports
+    rego_package: ccc.system_protection
+    policy_logic: "violation if {\n  instance := input.instances[_]\n  baseline := input.baselines[instance.baseline_id]\n\
+      \  svc := instance.running_services[_]\n  not baseline.approved_services[svc]\n}"
+  - id: CCC-11
+    framework: CCC
+    policy_reference: 2-3 Information System Protection
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: VPC Config / IAM Policies / NSG
+    rego_package: ccc.system_protection
+    policy_logic: "violation if {\n  rule := input.network_rules[_]\n  rule.source_tenant != rule.dest_tenant\n}"
+  - id: CCC-12
+    framework: CCC
+    policy_reference: 2-3 Information System Protection
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: File Integrity Monitoring Logs
+    rego_package: ccc.system_protection
+    policy_logic: "violation if {\n  event := input.fim_events[_]\n  event.type == \"file_change\"\n  not event.is_authorized\n\
+      }"
+  - id: CCC-13
+    framework: CCC
+    policy_reference: 2-4 Networks Security Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Cloud Provider Network Config
+    rego_package: ccc.network_security
+    policy_logic: "mgmt_ports := {22, 3389}\nviolation if {\n  rule := input.firewall_rules[_]\n  rule.source_cidr == \"0.0.0.0/0\"\
+      \n  mgmt_ports[rule.ports[_]]\n}"
+  - id: CCC-14
+    framework: CCC
+    policy_reference: 2-4 Networks Security Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Cloud Provider Network Config
+    rego_package: ccc.network_security
+    policy_logic: "violation if {\n  group := input.security_groups[_]\n  group.default_inbound_policy != \"deny\"\n}"
+  - id: CCC-15
+    framework: CCC
+    policy_reference: 2-4 Networks Security Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Cloud Provider Network Config
+    rego_package: ccc.network_security
+    policy_logic: "trust := {\"dev\": 1, \"test\": 2, \"prod\": 3}\nviolation if {\n  rule := input.network_rules[_]\n  trust[rule.source_zone]\
+      \ < trust[rule.dest_zone]\n}"
+  - id: CCC-16
+    framework: CCC
+    policy_reference: 2-4 Networks Security Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Cloud Provider Config
+    rego_package: ccc.network_security
+    policy_logic: "violation if {\n  ep := input.endpoints[_]\n  ep.is_public == true\n  ep.config.ddos_protection.enabled\
+      \ == false\n}"
+  - id: CCC-17
+    framework: CCC
+    policy_reference: 2-4 Networks Security Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: VPC Config / Routing Tables
+    rego_package: ccc.network_security
+    policy_logic: "violation if {\n  route := input.routes[_]\n  route.source.network_type == \"delivery\"\n  route.destination.network_type\
+      \ == \"management\"\n}"
+  - id: CCC-18
+    framework: CCC
+    policy_reference: 2-5 Mobile Devices Security
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: MDM Logs / NAC Logs
+    rego_package: ccc.mobile_security
+    policy_logic: "violation if {\n  device := input.connected_devices[_]\n  not input.inventory[device.id]\n}"
+  - id: CCC-19
+    framework: CCC
+    policy_reference: 2-5 Mobile Devices Security
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: MDM Logs / Authentication Logs
+    rego_package: ccc.mobile_security
+    policy_logic: "violation if {\n  access := input.access_logs[_]\n  access.device.type == \"mobile\"\n  not access.device.is_mdm_enrolled\n\
+      }"
+  - id: CCC-20
+    framework: CCC
+    policy_reference: 2-5 Mobile Devices Security
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: MDM Policy Compliance Reports
+    rego_package: ccc.mobile_security
+    policy_logic: "violation if {\n  device := input.mdm_devices[_]\n  device.compliance.screen_lock_enabled == false\n}"
+  - id: CCC-21
+    framework: CCC
+    policy_reference: 2-6 Data and Information Protection
+    enforceable: true
+    enforcement_mode: Both
+    evidence_type: DB Schema / Data Scanners
+    rego_package: ccc.data_protection
+    policy_logic: "violation if {\n  env := input.environments[_]\n  env.type != \"production\"\n  data := env.data_sources[_]\n\
+      \  data.origin == \"production\"\n  data.is_masked == false\n}"
+  - id: CCC-22
+    framework: CCC
+    policy_reference: 2-6 Data and Information Protection
+    enforceable: true
+    enforcement_mode: Both
+    evidence_type: Contract Management System / Data Disposal Logs
+    rego_package: ccc.data_protection
+    policy_logic: "violation if {\n  contract := input.contracts[_]\n  contract.status == \"terminated\"\n  not contract.data_disposal.completed\n\
+      }"
+  - id: CCC-23
+    framework: CCC
+    policy_reference: 2-7 Cryptography
+    enforceable: true
+    enforcement_mode: Both
+    evidence_type: TLS Config / Vulnerability Scanners
+    rego_package: ccc.cryptography
+    policy_logic: "weak := {\"SSLv3\", \"TLSv1.0\", \"3DES\", \"SHA1\"}\nviolation if {\n  r := input.resources[_]\n  algo\
+      \ := r.config.crypto.algorithms[_]\n  weak[algo]\n}"
+  - id: CCC-24
+    framework: CCC
+    policy_reference: 2-7 Cryptography
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Network Traffic Analysis
+    rego_package: ccc.cryptography
+    policy_logic: "violation if {\n  flow := input.network_flows[_]\n  flow.data.is_sensitive == true\n  flow.encryption.enabled\
+      \ == false\n}"
+  - id: CCC-25
+    framework: CCC
+    policy_reference: 2-7 Cryptography
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Certificate Scanners / TLS Endpoint Probes
+    rego_package: ccc.cryptography
+    policy_logic: "violation if {\n  cert := input.certificates[_]\n  cert.is_expired == true\n}"
+  - id: CCC-26
+    framework: CCC
+    policy_reference: 2-7 Cryptography
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Cloud Provider Config
+    rego_package: ccc.cryptography
+    policy_logic: "violation if {\n  vol := input.storage_volumes[_]\n  vol.encryption.enabled == false\n}"
+  - id: CCC-27
+    framework: CCC
+    policy_reference: 2-8 Backup and Recovery Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Cloud Storage Config / Backup Service Config
+    rego_package: ccc.backup_recovery
+    policy_logic: "violation if {\n  backup := input.backups[_]\n  backup.contains_customer_data == true\n  backup.encryption.enabled\
+      \ == false\n}"
+  - id: CCC-28
+    framework: CCC
+    policy_reference: 2-8 Backup and Recovery Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Cloud Storage Config / Backup Service Config
+    rego_package: ccc.backup_recovery
+    policy_logic: "violation if {\n  backup := input.backups[_]\n  backup.is_cts_backup == true\n  backup.is_publicly_accessible\
+      \ == true\n}"
+  - id: CCC-29
+    framework: CCC
+    policy_reference: 2-9 Vulnerabilities Management
+    enforceable: true
+    enforcement_mode: Both
+    evidence_type: Vulnerability Scanner Reports
+    rego_package: ccc.vuln_management
+    policy_logic: "violation if {\n  comp := input.components[_]\n  comp.is_external == true\n  days := (time.now_ns() - comp.last_scan_ts)\
+      \ / 86400000000000\n  days > 30\n}"
+  - id: CCC-30
+    framework: CCC
+    policy_reference: 2-9 Vulnerabilities Management
+    enforceable: true
+    enforcement_mode: Both
+    evidence_type: Vulnerability Scanner Reports
+    rego_package: ccc.vuln_management
+    policy_logic: "violation if {\n  comp := input.components[_]\n  comp.is_internal == true\n  days := (time.now_ns() - comp.last_scan_ts)\
+      \ / 86400000000000\n  days > 90\n}"
+  - id: CCC-32
+    framework: CCC
+    policy_reference: 2-11 Cybersecurity Event Logs and Monitoring Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Cloud Provider Config
+    rego_package: ccc.logs_monitoring
+    policy_logic: "violation if {\n  account := input.cloud_accounts[_]\n  account.config.platform_logging.enabled == false\n\
+      }"
+  - id: CCC-33
+    framework: CCC
+    policy_reference: 2-11 Cybersecurity Event Logs and Monitoring Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: System / App Config
+    rego_package: ccc.logs_monitoring
+    policy_logic: "violation if {\n  system := input.systems[_]\n  system.config.logging.log_login_attempts == false\n}"
+  - id: CCC-34
+    framework: CCC
+    policy_reference: 2-11 Cybersecurity Event Logs and Monitoring Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Cloud Provider Config
+    rego_package: ccc.logs_monitoring
+    policy_logic: "violation if {\n  dest := input.log_destinations[_]\n  dest.is_audit_destination == true\n  dest.config.protection.immutable\
+      \ == false\n}"
+  - id: CCC-35
+    framework: CCC
+    policy_reference: 2-11 Cybersecurity Event Logs and Monitoring Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: SIEM Config / Log Forwarding Config
+    rego_package: ccc.logs_monitoring
+    policy_logic: "violation if {\n  src := input.log_sources[_]\n  src.is_critical_cts_source == true\n  not src.is_ingested_by_siem\n\
+      }"
+  - id: CCC-36
+    framework: CCC
+    policy_reference: 2-11 Cybersecurity Event Logs and Monitoring Management
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Audit Logs
+    rego_package: ccc.logs_monitoring
+    policy_logic: "violation if {\n  op := input.operations[_]\n  op.is_privileged == true\n  not op.is_logged\n}"
+  - id: CCC-37
+    framework: CCC
+    policy_reference: 2-11 Cybersecurity Event Logs and Monitoring Management
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Session Manager Logs / VPN Logs
+    rego_package: ccc.logs_monitoring
+    policy_logic: "violation if {\n  session := input.remote_sessions[_]\n  not session.is_logged\n}"
+  - id: CCC-38
+    framework: CCC
+    policy_reference: 2-11 Cybersecurity Event Logs and Monitoring Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: SIEM / Monitoring Config
+    rego_package: ccc.logs_monitoring
+    policy_logic: "violation if {\n  etype := input.critical_event_types[_]\n  not input.alert_rules[etype]\n}"
+  - id: CCC-40
+    framework: CCC
+    policy_reference: 2-12 Cybersecurity Incident and Threat Management
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Incident Management System
+    rego_package: ccc.incident_management
+    policy_logic: "default sla_hours := 1\nviolation if {\n  inc := input.incidents[_]\n  inc.impacts_customer == true\n \
+      \ hours := (inc.customer_notified_ts - inc.confirmed_ts) / 3600000000000\n  hours > sla_hours\n}"
+  - id: CCC-43
+    framework: CCC
+    policy_reference: 2-14 Web Application Security
+    enforceable: true
+    enforcement_mode: Both
+    evidence_type: DAST / SAST Scanner Reports
+    rego_package: ccc.web_app_security
+    policy_logic: "high_sev := {\"SQL Injection\", \"XSS\", \"CSRF\"}\nviolation if {\n  vuln := input.web_vulns[_]\n  high_sev[vuln.type]\n\
+      }"
+  - id: CCC-44
+    framework: CCC
+    policy_reference: 2-15 Key Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Application Config / System Scanners
+    rego_package: ccc.key_management
+    policy_logic: "violation if {\n  app := input.apps[_]\n  app.config.key_source == \"local_file\"\n}"
+  - id: CCC-45
+    framework: CCC
+    policy_reference: 2-15 Key Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: KMS Config
+    rego_package: ccc.key_management
+    policy_logic: "violation if {\n  key := input.kms_keys[_]\n  key.config.rotation_enabled == false\n}"
+  - id: CCC-46
+    framework: CCC
+    policy_reference: 2-15 Key Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: KMS Config
+    rego_package: ccc.key_management
+    policy_logic: "violation if {\n  key := input.kms_keys[_]\n  not key.owner\n}"
+  - id: CCC-47
+    framework: CCC
+    policy_reference: 2-15 Key Management
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: KMS Config / Cloud Provider Logging Config
+    rego_package: ccc.key_management
+    policy_logic: "violation if {\n  key := input.kms_keys[_]\n  key.config.auditing_enabled == false\n}"
+  - id: CCC-48
+    framework: CCC
+    policy_reference: 2-16 System Development Security
+    enforceable: true
+    enforcement_mode: Both
+    evidence_type: Static Code Analysis / Git Scanners
+    rego_package: ccc.system_development
+    policy_logic: "violation if {\n  secret := input.hardcoded_secrets[_]\n}"
+  - id: CCC-49
+    framework: CCC
+    policy_reference: 2-16 System Development Security
+    enforceable: true
+    enforcement_mode: IaC
+    evidence_type: Network Config / DB Config
+    rego_package: ccc.system_development
+    policy_logic: "violation if {\n  env := input.environments[_]\n  env.type == \"development\"\n  env.contains_production_data\
+      \ == true\n}"
+  - id: CCC-51
+    framework: CCC
+    policy_reference: 2-17 Storage Media Security
+    enforceable: true
+    enforcement_mode: Runtime
+    evidence_type: Endpoint Security Agent Logs
+    rego_package: ccc.storage_media
+    policy_logic: "violation if {\n  event := input.removable_media_events[_]\n  not event.is_authorized\n}"
