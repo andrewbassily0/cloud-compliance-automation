@@ -2,7 +2,7 @@
 
 **Version:** 1.0.0  
 **Status:** Production Ready ✅  
-**Author:** Manus AI & ShahadSM-25
+**Author:** Shahad
 
 [![CI](https://github.com/ShahadSM-25/cloud-compliance-automation/actions/workflows/daily-compliance-check.yml/badge.svg)](https://github.com/ShahadSM-25/cloud-compliance-automation/actions/workflows/daily-compliance-check.yml)
 [![PR Check](https://github.com/ShahadSM-25/cloud-compliance-automation/actions/workflows/pr-compliance-check.yml/badge.svg)](https://github.com/ShahadSM-25/cloud-compliance-automation/actions/workflows/pr-compliance-check.yml)
