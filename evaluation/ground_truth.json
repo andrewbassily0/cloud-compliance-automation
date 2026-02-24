@@ -1,0 +1,33 @@
+{
+  "scenario_1_secure": {
+    "description": "A fully compliant environment. Expected violations: 0.",
+    "expected_violations": []
+  },
+  "scenario_2_insecure": {
+    "description": "A deliberately misconfigured environment. All applicable controls should fail.",
+    "expected_violations": [
+      "CCC-03", "CCC-04", "CCC-05", "CCC-06", "CCC-07", "CCC-08",
+      "CCC-13", "CCC-14", "CCC-15", "CCC-16", "CCC-17",
+      "CCC-21", "CCC-22", "CCC-23", "CCC-24", "CCC-25", "CCC-26",
+      "CCC-29", "CCC-30",
+      "CCC-43",
+      "TC-01", "TC-02", "TC-03", "TC-04",
+      "TC-09", "TC-10",
+      "TC-11",
+      "TC-12", "TC-13", "TC-14",
+      "SC-08", "SC-09", "SC-10", "SC-11", "SC-12", "SC-13"
+    ]
+  },
+  "scenario_3_mixed": {
+    "description": "A partially compliant environment with a mix of secure and insecure configurations.",
+    "expected_violations": [
+      "CCC-04", "CCC-05", "CCC-06",
+      "CCC-14", "CCC-17",
+      "CCC-21", "CCC-22",
+      "CCC-29", "CCC-30",
+      "TC-02", "TC-04",
+      "TC-09",
+      "SC-09", "SC-11"
+    ]
+  }
+}
