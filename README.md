@@ -1,6 +1,6 @@
 # 🛡️ Cloud Compliance Automation v2.0
 
-**Author:** ShahadSM-25 & Manus AI
+**Author:** ShahadSM-25 
 
 [![CI/CD](https://github.com/ShahadSM-25/cloud-compliance-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/ShahadSM-25/cloud-compliance-automation/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
