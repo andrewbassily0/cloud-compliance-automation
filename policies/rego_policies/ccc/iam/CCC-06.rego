@@ -1,4 +1,5 @@
 package ccc.iam
+import future.keywords
 
 # Framework: CCC
 # Control ID: CCC-06
@@ -6,7 +7,7 @@ package ccc.iam
 # Enforcement Mode: IaC
 # Evidence Type: App / System Config
 
-violation if {
+deny contains {"msg": "CCC-06 violation detected", "metadata": {"id": "CCC-06"}} if {
   cfg := input.session_configs[_]
   not cfg.timeout_minutes
 }

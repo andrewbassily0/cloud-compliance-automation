@@ -1,4 +1,5 @@
 package sehe.authentication
+import future.keywords
 
 # Framework: SeHE
 # Control ID: SC-08
@@ -6,7 +7,7 @@ package sehe.authentication
 # Enforcement Mode: Runtime
 # Evidence Type: Audit Logs
 
-violation if {
+deny contains {"msg": "SC-08 violation detected", "metadata": {"id": "SC-08"}} if {
   event := input.access_events[_]
   event.type == "emergency_access"
   not event.logged

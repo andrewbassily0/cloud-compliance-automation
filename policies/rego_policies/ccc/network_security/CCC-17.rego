@@ -1,4 +1,5 @@
 package ccc.network_security
+import future.keywords
 
 # Framework: CCC
 # Control ID: CCC-17
@@ -6,7 +7,7 @@ package ccc.network_security
 # Enforcement Mode: IaC
 # Evidence Type: VPC Config / Routing Tables
 
-violation if {
+deny contains {"msg": "CCC-17 violation detected", "metadata": {"id": "CCC-17"}} if {
   route := input.routes[_]
   route.source.network_type == "delivery"
   route.destination.network_type == "management"

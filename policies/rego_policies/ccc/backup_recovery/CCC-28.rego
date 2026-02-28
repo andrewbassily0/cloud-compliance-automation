@@ -1,4 +1,5 @@
 package ccc.backup_recovery
+import future.keywords
 
 # Framework: CCC
 # Control ID: CCC-28
@@ -6,7 +7,7 @@ package ccc.backup_recovery
 # Enforcement Mode: IaC
 # Evidence Type: Cloud Storage Config / Backup Service Config
 
-violation if {
+deny contains {"msg": "CCC-28 violation detected", "metadata": {"id": "CCC-28"}} if {
   backup := input.backups[_]
   backup.is_cts_backup == true
   backup.is_publicly_accessible == true

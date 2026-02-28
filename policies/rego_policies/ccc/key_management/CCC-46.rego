@@ -1,4 +1,5 @@
 package ccc.key_management
+import future.keywords
 
 # Framework: CCC
 # Control ID: CCC-46
@@ -6,7 +7,7 @@ package ccc.key_management
 # Enforcement Mode: IaC
 # Evidence Type: KMS Config
 
-violation if {
+deny contains {"msg": "CCC-46 violation detected", "metadata": {"id": "CCC-46"}} if {
   key := input.kms_keys[_]
   not key.owner
 }

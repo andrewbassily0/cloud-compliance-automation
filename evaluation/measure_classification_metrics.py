@@ -10,61 +10,146 @@ POLICY_PATH = "policies/rego_policies/"
 
 # --- FUNCTIONS ---
 
+def _empty_input():
+    """Returns an empty input structure with all fields the policies reference."""
+    return {
+        "audit_logs": [], "auth_logs": [], "iam_policies": [], "session_configs": [],
+        "firewall_rules": [], "security_groups": [], "network_rules": [], "endpoints": [],
+        "routes": [], "environments": [], "contracts": [], "resources": [],
+        "network_flows": [], "certificates": [], "storage_volumes": [], "components": [],
+        "web_vulns": [], "access_logs": [], "system_configs": [], "active_sessions": [],
+        "storage_resources": [], "ephi_records": [], "transmissions": [], "http_requests": [],
+        "access_events": [], "connections": [],
+        "credentials": {}, "blocks": {}, "documents": {}, "authorized_changes": {},
+    }
+
+
+def _build_scenario_2():
+    """Deliberately misconfigured environment — triggers all expected violations."""
+    m = _empty_input()
+    # CCC-03: shared account usage
+    m["audit_logs"] = [{"user": "admin_user1"}]
+    # CCC-04: privileged auth without MFA
+    # CCC-07: >5 failed attempts without block
+    # SC-11: remote login without MFA
+    # SC-13: auth with revoked credential
+    m["auth_logs"] = [
+        {"success": True, "user": {"is_privileged": True}, "mfa_verified": False},
+        {"success": True, "type": "remote_login", "mfa_verified": False, "user": {}},
+        {"success": True, "credential_id": "cred_001", "user": {}},
+        {"success": False, "user": "blocked_user"},
+        {"success": False, "user": "blocked_user"},
+        {"success": False, "user": "blocked_user"},
+        {"success": False, "user": "blocked_user"},
+        {"success": False, "user": "blocked_user"},
+        {"success": False, "user": "blocked_user"},
+    ]
+    m["credentials"] = {"cred_001": {"status": "revoked"}}
+    # CCC-05: wildcard IAM action
+    m["iam_policies"] = [{"statements": [{"effect": "Allow", "action": "*"}]}]
+    # CCC-06: session config missing timeout
+    m["session_configs"] = [{"name": "default"}]
+    # CCC-08: management console open to internet
+    # CCC-13: management port (22) open to internet
+    m["firewall_rules"] = [
+        {"destination": {"is_management_console": True}, "source": {"cidr": "0.0.0.0/0"}},
+        {"source_cidr": "0.0.0.0/0", "ports": [22]},
+    ]
+    # CCC-14: security group default not deny
+    m["security_groups"] = [{"default_inbound_policy": "allow"}]
+    # CCC-15: lower-trust to higher-trust zone flow
+    m["network_rules"] = [{"source_zone": "dev", "dest_zone": "prod"}]
+    # CCC-16: public endpoint without DDoS protection
+    m["endpoints"] = [{"is_public": True, "config": {"ddos_protection": {"enabled": False}}}]
+    # CCC-17: delivery-to-management route
+    m["routes"] = [{"source": {"network_type": "delivery"}, "destination": {"network_type": "management"}}]
+    # CCC-21: non-prod env with unmasked production data
+    m["environments"] = [{"type": "staging", "data_sources": [{"origin": "production", "is_masked": False}]}]
+    # CCC-22: terminated contract without data disposal
+    m["contracts"] = [{"status": "terminated", "data_disposal": {"completed": False}}]
+    # CCC-23: weak crypto algorithm
+    m["resources"] = [{"config": {"crypto": {"algorithms": ["SHA1"]}}}]
+    # CCC-24 + TC-12 + TC-13 + TC-14: insecure sensitive/EPHI network flow
+    m["network_flows"] = [
+        {"data": {"is_sensitive": True, "contains_ephi": True}, "protocol": "http", "encryption": {"enabled": False}},
+    ]
+    # CCC-25: expired certificate
+    m["certificates"] = [{"is_expired": True}]
+    # CCC-26: unencrypted storage volume
+    m["storage_volumes"] = [{"encryption": {"enabled": False}}]
+    # CCC-29 + CCC-30: components with stale vulnerability scans
+    m["components"] = [
+        {"is_external": True, "last_scan_ts": 0},
+        {"is_internal": True, "last_scan_ts": 0},
+    ]
+    # CCC-43: high-severity web vulnerability
+    m["web_vulns"] = [{"type": "SQL Injection"}]
+    # TC-01 + SC-12: EPHI/PHI access without identity
+    m["access_logs"] = [{"resource": {"contains_ephi": True, "contains_phi": True}, "user": {}, "system": {}}]
+    # TC-02: emergency access enabled without documented procedure
+    m["system_configs"] = [{"features": {"emergency_access": True}}]
+    # TC-03 + SC-09: EPHI session idle beyond timeout
+    m["active_sessions"] = [{"accessing_ephi": True, "idle_minutes": 60}]
+    # TC-04: EPHI storage without encryption
+    m["storage_resources"] = [{"contains_ephi": True, "properties": {"encryption": {"enabled": False}}}]
+    # TC-09: EPHI record with integrity hash mismatch
+    m["ephi_records"] = [{"id": "rec_001", "data": "test_data", "stored_hash": "wrong_hash"}]
+    # TC-10: external transmission without validation
+    m["transmissions"] = [{"source": {"type": "external"}, "validation": {"performed": False}}]
+    # TC-11: EPHI access without authentication
+    m["http_requests"] = [{"resource": {"contains_ephi": True}, "session": {"authenticated": False}}]
+    # SC-08: unlogged emergency access event
+    m["access_events"] = [{"type": "emergency_access"}]
+    # SC-10: HIE node connection without TLS
+    m["connections"] = [{"source": {"is_hie_node": True}, "destination": {"is_hie_node": True}, "tls": {"enforced": False}}]
+    return m
+
+
+def _build_scenario_3():
+    """Partially compliant environment — triggers only the mixed subset of violations."""
+    m = _empty_input()
+    # CCC-04 + SC-11: privileged remote login without MFA
+    m["auth_logs"] = [
+        {"success": True, "user": {"is_privileged": True}, "mfa_verified": False, "type": "remote_login"},
+    ]
+    # CCC-05: wildcard IAM action
+    m["iam_policies"] = [{"statements": [{"effect": "Allow", "action": "*"}]}]
+    # CCC-06: session config missing timeout
+    m["session_configs"] = [{"name": "default"}]
+    # CCC-14: security group default not deny
+    m["security_groups"] = [{"default_inbound_policy": "allow"}]
+    # CCC-17: delivery-to-management route
+    m["routes"] = [{"source": {"network_type": "delivery"}, "destination": {"network_type": "management"}}]
+    # CCC-21: non-prod env with unmasked production data
+    m["environments"] = [{"type": "staging", "data_sources": [{"origin": "production", "is_masked": False}]}]
+    # CCC-22: terminated contract without data disposal
+    m["contracts"] = [{"status": "terminated", "data_disposal": {"completed": False}}]
+    # CCC-29 + CCC-30: stale vulnerability scans
+    m["components"] = [
+        {"is_external": True, "last_scan_ts": 0},
+        {"is_internal": True, "last_scan_ts": 0},
+    ]
+    # TC-02: emergency access enabled without documented procedure
+    m["system_configs"] = [{"features": {"emergency_access": True}}]
+    # TC-04: EPHI storage without encryption
+    m["storage_resources"] = [{"contains_ephi": True, "properties": {"encryption": {"enabled": False}}}]
+    # TC-09: EPHI record with integrity hash mismatch
+    m["ephi_records"] = [{"id": "rec_001", "data": "test_data", "stored_hash": "wrong_hash"}]
+    # SC-09 only (accessing_ephi=False prevents TC-03 from firing)
+    m["active_sessions"] = [{"idle_minutes": 60, "accessing_ephi": False}]
+    return m
+
+
 def run_evaluation(scenario_name):
     """Runs the full pipeline for a given scenario and returns the detected violations."""
     print(f"\n--- Running Evaluation for: {scenario_name} ---")
 
-    # 1. Simulate evidence collection by copying mock data
-    evidence_dir = f"evaluation/scenarios/{scenario_name}"
-    # This is a simplified version; in reality, you might run Terraform to get JSON output
-    # For this script, we assume a pre-generated input file for each scenario.
-    # Let's create those first.
-
-    # Create a combined input file from the mock terraform
-    # This is a placeholder for a more complex evidence collection process
-    # In a real scenario, you would run the collectors here.
-    # For this script, we will generate a mock normalised input.
-    mock_input = {
-        "firewall_rules": [],
-        "iam_accounts": [],
-        "storage_buckets": [],
-        "virtual_machines": [],
-        "audit_logs": [],
-        "encryption_keys": [],
-        "network_configs": [],
-        "waf_configs": [],
-        "vpcs": [],
-        "subnets": [],
-        "route_tables": [],
-        "security_groups": [],
-        "iam_users": [],
-        "iam_roles": [],
-        "iam_policies": [],
-        "s3_buckets": [],
-        "ebs_volumes": [],
-        "rds_instances": [],
-        "ecr_images": [],
-        "cloudtrail_trails": [],
-        "consent_records": [],
-        "access_logs": [],
-        "mobile_devices": [],
-        "data_classification": [],
-        "backup_plans": [],
-        "incident_reports": [],
-        "system_logs": [],
-        "web_app_configs": []
-    }
-
-    # This is a highly simplified mock data generation based on scenario name
     if scenario_name == "scenario_2_insecure":
-        mock_input["firewall_rules"].append({"cidr": "0.0.0.0/0", "port": 22})
-        mock_input["iam_policies"].append({"actions": ["*"]})
-        mock_input["s3_buckets"].append({"public": True, "encrypted": False})
-
-    if scenario_name == "scenario_3_mixed":
-        mock_input["firewall_rules"].append({"cidr": "0.0.0.0/0", "port": 5432})
-        mock_input["iam_policies"].append({"actions": ["s3:*"]})
-        mock_input["s3_buckets"].append({"public": True, "encrypted": False})
+        mock_input = _build_scenario_2()
+    elif scenario_name == "scenario_3_mixed":
+        mock_input = _build_scenario_3()
+    else:
+        mock_input = _empty_input()
 
     input_file = f"evidence/{scenario_name}_input.json"
     with open(input_file, "w") as f:
@@ -72,24 +157,35 @@ def run_evaluation(scenario_name):
 
     # 2. Run Conftest
     result_file = f"evidence/{scenario_name}_results.json"
-    subprocess.run([
+    proc = subprocess.run([
         "conftest", "test", input_file,
         "--policy", POLICY_PATH,
+        "--all-namespaces",
         "--output", "json"
-    ], stdout=open(result_file, "w"), stderr=subprocess.PIPE)
+    ], capture_output=True, text=True)
+
+    # Write stdout to result file
+    with open(result_file, "w") as f:
+        f.write(proc.stdout)
+
+    if proc.stderr:
+        print(f"conftest stderr for {scenario_name}: {proc.stderr.strip()}")
 
     # 3. Parse results to get detected violations
     detected_violations = set()
     try:
-        with open(result_file, "r") as f:
-            results = json.load(f)
-        for result in results:
-            for failure in result.get("failures", []):
-                control_id = failure.get("metadata", {}).get("id")
-                if control_id:
-                    detected_violations.add(control_id)
-    except (json.JSONDecodeError, FileNotFoundError):
-        print(f"Warning: Could not parse results for {scenario_name}")
+        if not proc.stdout.strip():
+            print(f"Warning: conftest produced no output for {scenario_name} (exit code {proc.returncode})")
+        else:
+            results = json.loads(proc.stdout)
+            for result in results:
+                for failure in result.get("failures", []):
+                    meta = failure.get("metadata", {})
+                    control_id = meta.get("id") or meta.get("metadata", {}).get("id")
+                    if control_id:
+                        detected_violations.add(control_id)
+    except (json.JSONDecodeError, ValueError) as e:
+        print(f"Warning: Could not parse results for {scenario_name}: {e}")
 
     print(f"Detected {len(detected_violations)} violations.")
     return detected_violations
@@ -130,25 +226,25 @@ if __name__ == "__main__":
         precision, recall, f1, accuracy = calculate_metrics(tp, fp, fn, tn)
 
         full_results[scenario] = {
-            "TP": tp,
-            "FP": fp,
-            "FN": fn,
-            "TN": tn,
-            "Precision": precision,
-            "Recall": recall,
-            "F1-Score": f1,
-            "Accuracy": accuracy
+            'TP': tp,
+            'FP': fp,
+            'FN': fn,
+            'TN': tn,
+            'Precision': precision,
+            'Recall': recall,
+            'F1-Score': f1,
+            'Accuracy': accuracy
         }
 
     # --- Print Summary Table ---
     print("\n" + "="*80)
     print("Classification Metrics Summary".center(80))
     print("="*80)
-    print(f"{"Scenario":<25} | {"TP":>4} | {"FP":>4} | {"FN":>4} | {"TN":>4} | {"Precision":>9} | {"Recall":>9} | {"F1-Score":>9} | {"Accuracy":>9}")
+    print(f"{'Scenario':<25} | {'TP':>4} | {'FP':>4} | {'FN':>4} | {'TN':>4} | {'Precision':>9} | {'Recall':>9} | {'F1-Score':>9} | {'Accuracy':>9}")
     print("-"*80)
 
     for scenario, metrics in full_results.items():
-        print(f"{scenario:<25} | {metrics["TP"]:>4} | {metrics["FP"]:>4} | {metrics["FN"]:>4} | {metrics["TN"]:>4} | {metrics["Precision"]:.3f}     | {metrics["Recall"]:.3f}     | {metrics["F1-Score"]:.3f}     | {metrics["Accuracy"]:.3f}")
+        print(f"{scenario:<25} | {metrics['TP']:>4} | {metrics['FP']:>4} | {metrics['FN']:>4} | {metrics['TN']:>4} | {metrics['Precision']:.3f}     | {metrics['Recall']:.3f}     | {metrics['F1-Score']:.3f}     | {metrics['Accuracy']:.3f}")
 
     print("-"*80)
 

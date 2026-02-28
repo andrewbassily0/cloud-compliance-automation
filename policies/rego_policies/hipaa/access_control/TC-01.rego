@@ -1,4 +1,5 @@
 package hipaa.access_control
+import future.keywords
 
 # Framework: HIPAA
 # Control ID: TC-01
@@ -6,7 +7,7 @@ package hipaa.access_control
 # Enforcement Mode: Runtime
 # Evidence Type: Access Logs / Audit Trails
 
-violation if {
+deny contains {"msg": "TC-01 violation detected", "metadata": {"id": "TC-01"}} if {
   event := input.access_logs[_]
   event.resource.contains_ephi == true
   not event.user.id

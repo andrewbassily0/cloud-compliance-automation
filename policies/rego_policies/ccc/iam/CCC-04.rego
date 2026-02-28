@@ -1,4 +1,5 @@
 package ccc.iam
+import future.keywords
 
 # Framework: CCC
 # Control ID: CCC-04
@@ -6,7 +7,7 @@ package ccc.iam
 # Enforcement Mode: Runtime
 # Evidence Type: Authentication Logs / IdP Logs
 
-violation if {
+deny contains {"msg": "CCC-04 violation detected", "metadata": {"id": "CCC-04"}} if {
   auth := input.auth_logs[_]
   auth.success == true
   auth.user.is_privileged == true

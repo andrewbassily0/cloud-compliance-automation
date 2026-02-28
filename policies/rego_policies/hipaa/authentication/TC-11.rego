@@ -1,4 +1,5 @@
 package hipaa.authentication
+import future.keywords
 
 # Framework: HIPAA
 # Control ID: TC-11
@@ -6,7 +7,7 @@ package hipaa.authentication
 # Enforcement Mode: Runtime
 # Evidence Type: Access Logs / API Gateway Logs
 
-violation if {
+deny contains {"msg": "TC-11 violation detected", "metadata": {"id": "TC-11"}} if {
   req := input.http_requests[_]
   req.resource.contains_ephi == true
   req.session.authenticated == false

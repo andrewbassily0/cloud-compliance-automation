@@ -1,4 +1,5 @@
 package ccc.cryptography
+import future.keywords
 
 # Framework: CCC
 # Control ID: CCC-25
@@ -6,7 +7,7 @@ package ccc.cryptography
 # Enforcement Mode: Runtime
 # Evidence Type: Certificate Scanners / TLS Endpoint Probes
 
-violation if {
+deny contains {"msg": "CCC-25 violation detected", "metadata": {"id": "CCC-25"}} if {
   cert := input.certificates[_]
   cert.is_expired == true
 }

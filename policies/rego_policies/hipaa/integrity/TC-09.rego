@@ -1,4 +1,5 @@
 package hipaa.integrity
+import future.keywords
 
 # Framework: HIPAA
 # Control ID: TC-09
@@ -6,8 +7,8 @@ package hipaa.integrity
 # Enforcement Mode: Runtime
 # Evidence Type: Data Integrity Monitoring Tools
 
-violation if {
+deny contains {"msg": "TC-09 violation detected", "metadata": {"id": "TC-09"}} if {
   record := input.ephi_records[_]
   crypto.md5(record.data) != record.stored_hash
-  not authorized_change[record.id]
+  not input.authorized_changes[record.id]
 }

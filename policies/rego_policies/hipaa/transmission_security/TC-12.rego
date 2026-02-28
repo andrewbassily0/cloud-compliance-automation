@@ -1,4 +1,5 @@
 package hipaa.transmission_security
+import future.keywords
 
 # Framework: HIPAA
 # Control ID: TC-12
@@ -7,7 +8,7 @@ package hipaa.transmission_security
 # Evidence Type: VPC Flow Logs / Network Traffic Analysis
 
 insecure := {"http", "ftp", "telnet"}
-violation if {
+deny contains {"msg": "TC-12 violation detected", "metadata": {"id": "TC-12"}} if {
   flow := input.network_flows[_]
   flow.data.contains_ephi == true
   insecure[lower(flow.protocol)]

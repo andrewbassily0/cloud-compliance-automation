@@ -1,4 +1,5 @@
 package sehe.breach_notification
+import future.keywords
 
 # Framework: SeHE
 # Control ID: SC-23
@@ -6,7 +7,7 @@ package sehe.breach_notification
 # Enforcement Mode: Runtime
 # Evidence Type: SIEM / Anomaly Detection System
 
-violation if {
+deny contains {"msg": "SC-23 violation detected", "metadata": {"id": "SC-23"}} if {
   event := input.access_events[_]
   event.is_suspicious == true
   not alert_generated[event.id]

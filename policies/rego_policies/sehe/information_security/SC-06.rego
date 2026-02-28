@@ -1,4 +1,5 @@
 package sehe.information_security
+import future.keywords
 
 # Framework: SeHE
 # Control ID: SC-06
@@ -6,7 +7,7 @@ package sehe.information_security
 # Enforcement Mode: Runtime
 # Evidence Type: Network Traffic Analysis
 
-violation if {
+deny contains {"msg": "SC-06 violation detected", "metadata": {"id": "SC-06"}} if {
   flow := input.network_flows[_]
   flow.data.contains_phi == true
   flow.encryption.enabled == false

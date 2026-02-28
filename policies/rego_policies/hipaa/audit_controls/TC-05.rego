@@ -1,4 +1,5 @@
 package hipaa.audit_controls
+import future.keywords
 
 # Framework: HIPAA
 # Control ID: TC-05
@@ -6,7 +7,7 @@ package hipaa.audit_controls
 # Enforcement Mode: IaC
 # Evidence Type: Cloud Provider Config / OS Config
 
-violation if {
+deny contains {"msg": "TC-05 violation detected", "metadata": {"id": "TC-05"}} if {
   system := input.systems[_]
   system.contains_ephi == true
   system.config.audit_logging.enabled == false

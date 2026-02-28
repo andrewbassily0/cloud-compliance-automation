@@ -1,4 +1,5 @@
 package hipaa.access_control
+import future.keywords
 
 # Framework: HIPAA
 # Control ID: TC-04
@@ -6,7 +7,7 @@ package hipaa.access_control
 # Enforcement Mode: IaC
 # Evidence Type: Cloud Provider Config
 
-violation if {
+deny contains {"msg": "TC-04 violation detected", "metadata": {"id": "TC-04"}} if {
   r := input.storage_resources[_]
   r.contains_ephi == true
   r.properties.encryption.enabled == false

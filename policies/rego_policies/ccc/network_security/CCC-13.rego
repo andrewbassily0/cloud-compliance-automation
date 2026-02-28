@@ -1,4 +1,5 @@
 package ccc.network_security
+import future.keywords
 
 # Framework: CCC
 # Control ID: CCC-13
@@ -7,7 +8,7 @@ package ccc.network_security
 # Evidence Type: Cloud Provider Network Config
 
 mgmt_ports := {22, 3389}
-violation if {
+deny contains {"msg": "CCC-13 violation detected", "metadata": {"id": "CCC-13"}} if {
   rule := input.firewall_rules[_]
   rule.source_cidr == "0.0.0.0/0"
   mgmt_ports[rule.ports[_]]

@@ -1,4 +1,5 @@
 package ccc.system_development
+import future.keywords
 
 # Framework: CCC
 # Control ID: CCC-49
@@ -6,7 +7,7 @@ package ccc.system_development
 # Enforcement Mode: IaC
 # Evidence Type: Network Config / DB Config
 
-violation if {
+deny contains {"msg": "CCC-49 violation detected", "metadata": {"id": "CCC-49"}} if {
   env := input.environments[_]
   env.type == "development"
   env.contains_production_data == true

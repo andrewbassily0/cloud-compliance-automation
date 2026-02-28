@@ -1,4 +1,5 @@
 package sehe.authentication
+import future.keywords
 
 # Framework: SeHE
 # Control ID: SC-09
@@ -6,7 +7,7 @@ package sehe.authentication
 # Enforcement Mode: Runtime
 # Evidence Type: Session Logs
 
-violation if {
+deny contains {"msg": "SC-09 violation detected", "metadata": {"id": "SC-09"}} if {
   session := input.active_sessions[_]
   session.idle_minutes > 30
 }

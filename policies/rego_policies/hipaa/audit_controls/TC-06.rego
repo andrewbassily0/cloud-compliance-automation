@@ -1,4 +1,5 @@
 package hipaa.audit_controls
+import future.keywords
 
 # Framework: HIPAA
 # Control ID: TC-06
@@ -6,7 +7,7 @@ package hipaa.audit_controls
 # Enforcement Mode: Runtime
 # Evidence Type: Application Logs / DB Logs
 
-violation if {
+deny contains {"msg": "TC-06 violation detected", "metadata": {"id": "TC-06"}} if {
   action := input.ephi_actions[_]
   not logged_action[action.id]
 }

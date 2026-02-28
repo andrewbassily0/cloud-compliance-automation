@@ -1,4 +1,5 @@
 package sehe.authentication
+import future.keywords
 
 # Framework: SeHE
 # Control ID: SC-13
@@ -6,7 +7,7 @@ package sehe.authentication
 # Enforcement Mode: Runtime
 # Evidence Type: Authentication Logs
 
-violation if {
+deny contains {"msg": "SC-13 violation detected", "metadata": {"id": "SC-13"}} if {
   auth := input.auth_logs[_]
   auth.success == true
   cred := input.credentials[auth.credential_id]

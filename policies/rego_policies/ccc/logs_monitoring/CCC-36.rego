@@ -1,4 +1,5 @@
 package ccc.logs_monitoring
+import future.keywords
 
 # Framework: CCC
 # Control ID: CCC-36
@@ -6,7 +7,7 @@ package ccc.logs_monitoring
 # Enforcement Mode: Runtime
 # Evidence Type: Audit Logs
 
-violation if {
+deny contains {"msg": "CCC-36 violation detected", "metadata": {"id": "CCC-36"}} if {
   op := input.operations[_]
   op.is_privileged == true
   not op.is_logged

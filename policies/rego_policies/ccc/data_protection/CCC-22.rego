@@ -1,4 +1,5 @@
 package ccc.data_protection
+import future.keywords
 
 # Framework: CCC
 # Control ID: CCC-22
@@ -6,7 +7,7 @@ package ccc.data_protection
 # Enforcement Mode: Both
 # Evidence Type: Contract Management System / Data Disposal Logs
 
-violation if {
+deny contains {"msg": "CCC-22 violation detected", "metadata": {"id": "CCC-22"}} if {
   contract := input.contracts[_]
   contract.status == "terminated"
   not contract.data_disposal.completed

@@ -1,4 +1,5 @@
 package ccc.logs_monitoring
+import future.keywords
 
 # Framework: CCC
 # Control ID: CCC-33
@@ -6,7 +7,7 @@ package ccc.logs_monitoring
 # Enforcement Mode: IaC
 # Evidence Type: System / App Config
 
-violation if {
+deny contains {"msg": "CCC-33 violation detected", "metadata": {"id": "CCC-33"}} if {
   system := input.systems[_]
   system.config.logging.log_login_attempts == false
 }

@@ -1,4 +1,5 @@
 package sehe.audit
+import future.keywords
 
 # Framework: SeHE
 # Control ID: SC-15
@@ -6,7 +7,7 @@ package sehe.audit
 # Enforcement Mode: Runtime
 # Evidence Type: Audit Logs
 
-violation if {
+deny contains {"msg": "SC-15 violation detected", "metadata": {"id": "SC-15"}} if {
   event := input.events[_]
   event.type in {"login", "logoff"}
   not event.logged

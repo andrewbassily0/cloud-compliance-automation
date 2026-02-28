@@ -1,4 +1,5 @@
 package ccc.logs_monitoring
+import future.keywords
 
 # Framework: CCC
 # Control ID: CCC-37
@@ -6,7 +7,7 @@ package ccc.logs_monitoring
 # Enforcement Mode: Runtime
 # Evidence Type: Session Manager Logs / VPN Logs
 
-violation if {
+deny contains {"msg": "CCC-37 violation detected", "metadata": {"id": "CCC-37"}} if {
   session := input.remote_sessions[_]
   not session.is_logged
 }

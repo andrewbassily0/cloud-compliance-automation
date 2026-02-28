@@ -1,4 +1,5 @@
 package ccc.storage_media
+import future.keywords
 
 # Framework: CCC
 # Control ID: CCC-51
@@ -6,7 +7,7 @@ package ccc.storage_media
 # Enforcement Mode: Runtime
 # Evidence Type: Endpoint Security Agent Logs
 
-violation if {
+deny contains {"msg": "CCC-51 violation detected", "metadata": {"id": "CCC-51"}} if {
   event := input.removable_media_events[_]
   not event.is_authorized
 }

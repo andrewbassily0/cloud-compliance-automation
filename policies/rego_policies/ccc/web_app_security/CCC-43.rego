@@ -1,4 +1,5 @@
 package ccc.web_app_security
+import future.keywords
 
 # Framework: CCC
 # Control ID: CCC-43
@@ -7,7 +8,7 @@ package ccc.web_app_security
 # Evidence Type: DAST / SAST Scanner Reports
 
 high_sev := {"SQL Injection", "XSS", "CSRF"}
-violation if {
+deny contains {"msg": "CCC-43 violation detected", "metadata": {"id": "CCC-43"}} if {
   vuln := input.web_vulns[_]
   high_sev[vuln.type]
 }

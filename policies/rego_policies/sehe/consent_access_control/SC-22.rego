@@ -1,4 +1,5 @@
 package sehe.consent_access_control
+import future.keywords
 
 # Framework: SeHE
 # Control ID: SC-22
@@ -6,7 +7,7 @@ package sehe.consent_access_control
 # Enforcement Mode: Runtime
 # Evidence Type: Access Logs / Consent Registry
 
-violation if {
+deny contains {"msg": "SC-22 violation detected", "metadata": {"id": "SC-22"}} if {
   access := input.access_events[_]
   patient := input.patients[access.patient_id]
   patient.consent_status == "opt_out"

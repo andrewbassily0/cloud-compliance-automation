@@ -1,4 +1,5 @@
 package hipaa.audit_controls
+import future.keywords
 
 # Framework: HIPAA
 # Control ID: TC-07
@@ -6,7 +7,7 @@ package hipaa.audit_controls
 # Enforcement Mode: Runtime
 # Evidence Type: Audit Trails / CloudTrail
 
-violation if {
+deny contains {"msg": "TC-07 violation detected", "metadata": {"id": "TC-07"}} if {
   action := input.actions[_]
   action.user.is_admin == true
   not logged_action[action.id]

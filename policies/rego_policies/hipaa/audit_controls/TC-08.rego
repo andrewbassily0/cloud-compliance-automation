@@ -1,4 +1,5 @@
 package hipaa.audit_controls
+import future.keywords
 
 # Framework: HIPAA
 # Control ID: TC-08
@@ -6,7 +7,7 @@ package hipaa.audit_controls
 # Enforcement Mode: Runtime
 # Evidence Type: Application Logs / DB Logs
 
-violation if {
+deny contains {"msg": "TC-08 violation detected", "metadata": {"id": "TC-08"}} if {
   access := input.record_access_events[_]
   not logged_access[access.id]
 }

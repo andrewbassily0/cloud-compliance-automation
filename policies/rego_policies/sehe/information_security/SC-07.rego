@@ -1,4 +1,5 @@
 package sehe.information_security
+import future.keywords
 
 # Framework: SeHE
 # Control ID: SC-07
@@ -6,7 +7,7 @@ package sehe.information_security
 # Enforcement Mode: IaC
 # Evidence Type: Cloud Provider Config / Network Config
 
-violation if {
+deny contains {"msg": "SC-07 violation detected", "metadata": {"id": "SC-07"}} if {
   system := input.systems[_]
   system.is_hie_system == true
   not system.config.intrusion_detection.enabled

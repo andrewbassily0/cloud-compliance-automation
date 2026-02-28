@@ -1,4 +1,5 @@
 package sehe.authentication
+import future.keywords
 
 # Framework: SeHE
 # Control ID: SC-11
@@ -6,7 +7,7 @@ package sehe.authentication
 # Enforcement Mode: Runtime
 # Evidence Type: Authentication Logs / IdP Logs
 
-violation if {
+deny contains {"msg": "SC-11 violation detected", "metadata": {"id": "SC-11"}} if {
   auth := input.auth_logs[_]
   auth.type == "remote_login"
   auth.success == true

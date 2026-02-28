@@ -1,4 +1,5 @@
 package sehe.information_security
+import future.keywords
 
 # Framework: SeHE
 # Control ID: SC-05
@@ -6,7 +7,7 @@ package sehe.information_security
 # Enforcement Mode: IaC
 # Evidence Type: Storage Config / DB Config
 
-violation if {
+deny contains {"msg": "SC-05 violation detected", "metadata": {"id": "SC-05"}} if {
   r := input.resources[_]
   r.contains_phi == true
   not r.config.integrity_protection.enabled

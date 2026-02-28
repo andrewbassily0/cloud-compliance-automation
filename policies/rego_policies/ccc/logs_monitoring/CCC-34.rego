@@ -1,4 +1,5 @@
 package ccc.logs_monitoring
+import future.keywords
 
 # Framework: CCC
 # Control ID: CCC-34
@@ -6,7 +7,7 @@ package ccc.logs_monitoring
 # Enforcement Mode: IaC
 # Evidence Type: Cloud Provider Config
 
-violation if {
+deny contains {"msg": "CCC-34 violation detected", "metadata": {"id": "CCC-34"}} if {
   dest := input.log_destinations[_]
   dest.is_audit_destination == true
   dest.config.protection.immutable == false

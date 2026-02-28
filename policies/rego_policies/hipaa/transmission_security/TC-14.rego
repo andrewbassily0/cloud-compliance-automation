@@ -1,4 +1,5 @@
 package hipaa.transmission_security
+import future.keywords
 
 # Framework: HIPAA
 # Control ID: TC-14
@@ -6,7 +7,7 @@ package hipaa.transmission_security
 # Enforcement Mode: Runtime
 # Evidence Type: VPC Flow Logs / Network Traffic Analysis
 
-violation if {
+deny contains {"msg": "TC-14 violation detected", "metadata": {"id": "TC-14"}} if {
   flow := input.network_flows[_]
   flow.data.contains_ephi == true
   flow.encryption.enabled == false
